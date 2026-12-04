@@ -930,7 +930,7 @@ details.dsec>summary::after,details.rgsub>summary::after,details.rgdl>summary::a
 .dgpb{margin-top:10px}.dgpn{margin:10px 0 0}
 </style></head>
 <body><main>
-<h1><span class="ti"><svg viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="17" style="fill:var(--acl,#2a6fb0)"/><path d="M8 25.5a11 11 0 0 1 20 0" fill="none" stroke="rgba(255,255,255,.35)" stroke-width="2.6" stroke-linecap="round"/><text x="18" y="24" text-anchor="middle" font-family="system-ui,-apple-system,Segoe UI,sans-serif" font-weight="800" font-size="17" fill="#fff">€</text><circle cx="27.5" cy="9" r="3" fill="#e6b84a"/></svg><span class="tt"><span id="ttl">App Budget</span><small class="ver">v261127.1</small></span></span>
+<h1><span class="ti"><svg viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="17" style="fill:var(--acl,#2a6fb0)"/><path d="M8 25.5a11 11 0 0 1 20 0" fill="none" stroke="rgba(255,255,255,.35)" stroke-width="2.6" stroke-linecap="round"/><text x="18" y="24" text-anchor="middle" font-family="system-ui,-apple-system,Segoe UI,sans-serif" font-weight="800" font-size="17" fill="#fff">€</text><circle cx="27.5" cy="9" r="3" fill="#e6b84a"/></svg><span class="tt"><span id="ttl">App Budget</span><small class="ver">v261204.1</small></span></span>
   <span class="hb"><span class="urd" id="urd" hidden><button type="button" class="sgb" id="undo" aria-label="Annuler la dernière modification" title="Annuler"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg></button><button type="button" class="sgb" id="redo" aria-label="Rétablir la modification" title="Rétablir"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 14 5-5-5-5"/><path d="M20 9H9.5a5.5 5.5 0 0 0 0 11H13"/></svg></button></span><span class="hbr hmn"><button type="button" class="sgb" data-pg="home">Suivi</button><button type="button" class="sgb" data-pg="reg">Budget</button><button type="button" class="sgb" data-pg="set">Paramètres</button><button type="button" class="sgb" id="nav2" hidden></button><i class="nsep" id="nsep" hidden></i><button type="button" class="sgb" id="nav" hidden>Paramètres<svg class="chv" viewBox="0 0 12 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4l6 8-6 8"/></svg></button><button class="tbtn" id="fs" aria-label="Plein écran" title="Plein écran"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg></button></span></span>
 </h1>
 <div class="sub"><div id="org"></div><div>Dépenses <span id="yr"></span> · <span id="dtw">situation au <b id="dt"></b></span><span id="tsti" hidden> · <b class="tsti" title="Augmentation du budget global"><svg class="tsic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-label="Augmentation du budget"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg><span></span></b></span></div></div>
@@ -1121,6 +1121,9 @@ details.dsec>summary::after,details.rgsub>summary::after,details.rgdl>summary::a
     <h3 class="h3s">Pièces de dépense</h3>
     <label class="rgmx">Dernier numéro de pièce de dépense en régie<input type="number" id="rglp" min="0" step="1" inputmode="numeric"></label>
     <p class="note" style="margin:2px 0 6px">Les dépenses des prochains états de régie sont numérotées à partir du numéro suivant.</p>
+    <h3 class="h3s">Document type de l'état de régie</h3>
+    <p class="note" style="margin:2px 0 6px">Classeur .xlsx utilisé pour le bouton « Tableau .xlsx » des états : les textes entre crochets sont remplacés ([Établissement] par le nom de la régie, le premier [DATE] par la date de la première facture, le second par celle de la dernière, [DATE DU JOUR] par la date du jour), puis le tableau des dépenses, l'avance et la synthèse par compte sont complétés. Sans document déposé, le document type par défaut est utilisé.</p>
+    <div class="rgmd"><div id="rgmdi" class="note"></div><div class="qa"><button type="button" class="tbtn" id="rgmddl">Télécharger le document type</button><label class="tbtn fl">Déposer un document type<input type="file" id="rgmdin" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" hidden></label><button type="button" class="tbtn" id="rgmdrz" hidden>Revenir au document type par défaut</button></div><div id="rgmdst" class="note"></div></div>
     <h3 class="h3s">Moyens de paiement autorisés</h3>
     <div id="rgpay"></div>
     <h3 class="h3s">Dépenses autorisées</h3>
@@ -2363,7 +2366,18 @@ const etNext=y=>{const L=etParse(RGCFG.lastEtat);let n=L&&L.y===+y?L.n:0;RGET.fo
 $("rgnm").onchange=e=>{RGCFG={...RGCFG,name:e.target.value.trim()};saveRgCfg()};
 $("rgle").onchange=e=>{const v=e.target.value.trim();if(v&&!etParse(v)){e.target.value=RGCFG.lastEtat||"";alert("Format attendu : année/numéro, par exemple 2026/4.");return}RGCFG={...RGCFG,lastEtat:v||null};saveRgCfg()};
 $("rglp").onchange=e=>{const v=e.target.value.trim();RGCFG={...RGCFG,lastPiece:v===""?null:Math.max(0,parseInt(v)||0)};saveRgCfg();rgRenum();saveRegD();if(PAGE()==="reg")renderRg()};
-function renderRgCfg(){$("rgnm").value=RGCFG.name||"";$("rgle").value=RGCFG.lastEtat||"";$("rgmax").value=RGCFG.max??9000;$("rglp").value=RGCFG.lastPiece??"";rgPayRender();const t=RGCFG.type||"avances",A=rgAllowed(),acc=rgAccsAll();
+// document type de l'état de régie (.xlsx)
+function rgMdUi(){const m=RGCFG.modele;$("rgmdi").innerHTML=m&&m.b64?`Document déposé : <b>${esc(m.name)}</b>${m.at?` · le ${fd(m.at.slice(0,10))}`:""}`:`Document type par défaut : <b>${esc(XL_DEF.name)}</b>`;$("rgmdrz").hidden=!(m&&m.b64)}
+$("rgmddl").onclick=async()=>{$("rgmdst").textContent="";try{const m=await xlModel();dlBlob(new Blob([m.bytes],{type:"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"}),m.name)}catch(err){$("rgmdst").textContent=err.message||String(err)}};
+$("rgmdin").onchange=async e=>{const f=e.target.files[0];e.target.value="";if(!f)return;const st=$("rgmdst");st.className="note";
+  try{if(!/\.xlsx$/i.test(f.name))throw new Error("Le document type doit être un fichier .xlsx.");if(f.size>XL_MAX)throw new Error(`Fichier trop lourd (${Math.round(f.size/1024)} Ko, maximum ${XL_MAX/1024} Ko).`);
+    const bytes=new Uint8Array(await f.arrayBuffer());
+    // essai sur un état fictif : le document doit pouvoir être rempli
+    await rgXlsx({id:"test",at:new Date().toISOString(),from:"2026-01-05",to:"2026-01-20",max:1000,deja:0,num:"0000/0"},[{id:"t1",date:"2026-01-05",tiers:"Essai",compte:"6042",objet:"Essai",montant:10,piece:"1",pay:"Carte bancaire"}],{name:f.name,bytes});
+    RGCFG={...RGCFG,modele:{name:f.name,size:f.size,at:new Date().toISOString(),b64:u8b64(bytes)}};saveRgCfg();rgMdUi();st.textContent="Document type enregistré : il sera utilisé pour les prochains tableaux .xlsx, sur tous les appareils connectés."}
+  catch(err){st.className="note ko";st.textContent="Document non retenu : "+(err.message||String(err))}};
+$("rgmdrz").onclick=()=>{const{modele,...rest}=RGCFG;RGCFG=rest;saveRgCfg();rgMdUi();$("rgmdst").className="note";$("rgmdst").textContent="Le document type par défaut est de nouveau utilisé."};
+function renderRgCfg(){rgMdUi();$("rgnm").value=RGCFG.name||"";$("rgle").value=RGCFG.lastEtat||"";$("rgmax").value=RGCFG.max??9000;$("rglp").value=RGCFG.lastPiece??"";rgPayRender();const t=RGCFG.type||"avances",A=rgAllowed(),acc=rgAccsAll();
   $("rgcs").textContent="régie d'avances"+` · ${acc.filter(a=>A.has(a[0])).length} compte${acc.filter(a=>A.has(a[0])).length>1?"s":""}`;
   $("rgacl").innerHTML=acc.map(([k,v])=>`<div class="rgacw"><label class="rgac"><span><b>${esc(k)}</b> ${esc(v)}</span><span class="sw psw"><input type="checkbox" data-rga="${esc(k)}"${A.has(k)?" checked":""} aria-label="Autoriser ${esc(v)}"><i></i></span></label>${A.has(k)?`<div class="rgnl">${rgNats(k).map((n,j)=>`<span class="rgnc">${esc(n)}<button type="button" data-nx="${esc(k)}" data-nj="${j}" aria-label="Retirer ${esc(n)}">✕</button></span>`).join("")}<button type="button" class="rgna" data-na="${esc(k)}">+ désignation</button></div>`:""}</div>`).join("")}
 $("rgacl").addEventListener("click",e=>{const x=e.target.closest("[data-nx]"),a=e.target.closest("[data-na]");
@@ -2503,7 +2517,7 @@ function renderRg(){renderRgCfg();ocrUi();rapUi();rgrRender();
   const sumE=e=>REGD.filter(d=>d.etat===e.id).reduce((s,d)=>s+(+d.montant||0),0);
   const row=e=>{const n=REGD.filter(d=>d.etat===e.id),ps=n.map(d=>String(d.piece)).sort((a,b)=>a.localeCompare(b,"fr",{numeric:true})),pa=ps[0],pb=ps[ps.length-1];
     return `<div class="rget"><label class="rgck"><input type="checkbox" data-rges="${e.id}"${RGESEL.has(e.id)?" checked":""} aria-label="Sélectionner l'état"></label><div class="rgeti"><b>${e.from?`Du ${fd(e.from)} au ${fd(e.to)}`:"État"}</b><small>${e.num?`<b class="rgnum">n° ${esc(e.num)}</b> · `:""}<button type="button" class="rgyb" data-rgyr="${e.id}" title="Changer l'année budgétaire">Année ${etYear(e)}</button> · ${e.src==="import"?`importé (${esc(e.file||"fichier")})`:`créé le ${fd(e.at.slice(0,10))}`} · ${n.length} pièce${n.length>1?"s":""}${n.length?` (n° ${esc(pa)}${n.length>1?" à "+esc(pb):""})`:""}</small></div><span class="rgm">${f(sumE(e))}</span>
-      <div class="rgeta"><button type="button" class="tbtn rgrfb${e.renf?" on":""}" data-rgrf="${e.id}" title="Montant reversé sur le compte de la carte bancaire">${e.renf?`✓ Renfloué le ${fd(e.renf)}`:"Renfloué"}</button><button class="tbtn" data-rgdl="${e.id}">Tableau .ods</button><button class="tbtn" data-rgpdf="${e.id}">PDF</button>${e.src==="import"||e.arch?"":`<button class="tbtn rgdel" data-rgx="${e.id}">Supprimer</button>`}</div></div>`};
+      <div class="rgeta"><button type="button" class="tbtn rgrfb${e.renf?" on":""}" data-rgrf="${e.id}" title="Montant reversé sur le compte de la carte bancaire">${e.renf?`✓ Renfloué le ${fd(e.renf)}`:"Renfloué"}</button><button class="tbtn" data-rgxl="${e.id}">Tableau .xlsx</button><button class="tbtn" data-rgdl="${e.id}">Tableau .ods</button><button class="tbtn" data-rgpdf="${e.id}">PDF</button>${e.src==="import"||e.arch?"":`<button class="tbtn rgdel" data-rgx="${e.id}">Supprimer</button>`}</div></div>`};
   const byD=asc=>(a,b)=>{const x=(a.to||a.from||""),y=(b.to||b.from||"");return asc?x.localeCompare(y):y.localeCompare(x)};
   const act=RGET.filter(e=>!e.arch).slice().sort(byD(RGTF.aAsc)),arcAll=RGET.filter(e=>e.arch),arc=arcAll.filter(e=>!RGTF.rf||(RGTF.rf==="oui"?!!e.renf:!e.renf)).slice().sort(byD(RGTF.rAsc));
   const srtB=(k,asc)=>`<button type="button" class="rgc on" data-rgt="${k}" title="Changer l'ordre">${asc?"Date croissante ↑":"Date décroissante ↓"}</button>`;
@@ -2581,13 +2595,14 @@ const sumE0=e=>REGD.filter(d=>d.etat===e.id).reduce((s,d)=>s+(+d.montant||0),0);
     :`<h3>Sortir ${L.length>1?L.length+" états":"cet état"} de l'archive ?</h3><p class="note">Ses dépenses reviennent dans la liste et dans la régie en cours.</p><div class="mbt"><button class="tbtn" data-close>Non</button><button class="tbtn pri" id="marc">Oui, sortir de l'archive</button></div>`,
     ()=>{$("marc").onclick=()=>{L.forEach(r=>{r.arch=!!a;RGESEL.delete(r.id)});saveRgEt();setDate();closeModal();renderRg()}})}));
 $("rgarl").onclick=e=>$("rgetl").onclick(e);
-$("rgetl").onclick=async e=>{const dl=e.target.closest("[data-rgdl]"),pd=e.target.closest("[data-rgpdf]"),x=e.target.closest("[data-rgx]");
+$("rgetl").onclick=async e=>{const dl=e.target.closest("[data-rgdl]"),pd=e.target.closest("[data-rgpdf]"),x=e.target.closest("[data-rgx]"),xl=e.target.closest("[data-rgxl]");
   const fail=err=>openModal(`<h3>Fichier non créé</h3><p class="note">${esc(err.message||String(err))}</p><div class="mbt"><button class="tbtn" data-close>Fermer</button></div>`);
   if(dl){try{await rgDownload(dl.dataset.rgdl)}catch(err){fail(err)}}
   if(pd){pd.disabled=true;try{await rgPdf(pd.dataset.rgpdf)}catch(err){fail(err)}finally{pd.disabled=false}}
+  if(xl){xl.disabled=true;try{await rgXlsxDownload(xl.dataset.rgxl)}catch(err){fail(err)}finally{xl.disabled=false}}
   if(x){const et=RGET.find(r=>r.id===x.dataset.rgx);if(!et)return;const n=REGD.filter(d=>d.etat===et.id);
     openModal(`<h3>Supprimer cet état de régie ?</h3><p class="note">${et.from?`Du ${fd(et.from)} au ${fd(et.to)} · `:""}${n.length} pièce${n.length>1?"s":""} · ${f(n.reduce((s,d)=>s+(+d.montant||0),0))}<br>Les dépenses restent enregistrées et redeviennent sélectionnables ; les numéros de pièce des autres états sont réattribués.</p><div class="mbt"><button class="tbtn" data-close>Non</button><button class="tbtn pri" id="mrgx">Oui, supprimer</button></div>`,
-      ()=>{$("mrgx").onclick=()=>{RGET=RGET.filter(r=>r.id!==et.id);rgRenum();saveRegD();saveRgEt();setDate();closeModal();renderRg();if(et.file&&CF.auth)cfFetch("files/documents/regie-etats/"+et.file,{method:"DELETE"}).catch(()=>{})}})}};
+      ()=>{$("mrgx").onclick=()=>{RGET=RGET.filter(r=>r.id!==et.id);rgRenum();saveRegD();saveRgEt();setDate();closeModal();renderRg();if(CF.auth)[et.file,et.xlsx].filter(Boolean).forEach(n=>cfFetch("files/documents/regie-etats/"+n,{method:"DELETE"}).catch(()=>{}))}})}};
 // déjà « consommé » sur l'année : états générés avant celui-ci + états de régie importés de la même année, antérieurs à la période
 // année budgétaire d'un état : choisie à sa création (sinon l'année de sa dernière dépense)
 const etYear=e=>+(e.year||(e.to||e.from||e.at||"").slice(0,4))||YEAR;
@@ -2599,7 +2614,7 @@ const MOISF=["Janvier","Février","Mars","Avril","Mai","Juin","Juillet","Août",
 const xe=v=>String(v??"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
 const eurF=v=>new Intl.NumberFormat("fr-FR",{style:"currency",currency:"EUR"}).format(v);
 const tfill=(t,o)=>t.replace(/\{\{(\w+)\}\}/g,(_,k)=>o[k]??"");
-function zipStore(files){const T=new Uint32Array(256).map((_,n)=>{let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;return c>>>0});
+function zipStore(files,type){const T=new Uint32Array(256).map((_,n)=>{let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;return c>>>0});
   const crc=b=>{let c=0xFFFFFFFF;for(let i=0;i<b.length;i++)c=T[(c^b[i])&255]^(c>>>8);return(c^0xFFFFFFFF)>>>0};
   const out=[],cen=[];let off=0;const enc=new TextEncoder();
   for(const f of files){const nm=enc.encode(f.name),d=typeof f.data==="string"?enc.encode(f.data):f.data,c=crc(d),h=new DataView(new ArrayBuffer(30));
@@ -2610,7 +2625,7 @@ function zipStore(files){const T=new Uint32Array(256).map((_,n)=>{let c=n;for(le
     g.setUint32(16,c,true);g.setUint32(20,d.length,true);g.setUint32(24,d.length,true);g.setUint16(28,nm.length,true);g.setUint32(42,off,true);
     cen.push(new Uint8Array(g.buffer),nm);off+=30+nm.length+d.length}
   const cs=cen.reduce((s,b)=>s+b.length,0),e=new DataView(new ArrayBuffer(22));e.setUint32(0,0x06054b50,true);e.setUint16(8,files.length,true);e.setUint16(10,files.length,true);e.setUint32(12,cs,true);e.setUint32(16,off,true);
-  return new Blob([...out,...cen,new Uint8Array(e.buffer)],{type:"application/vnd.oasis.opendocument.spreadsheet"})}
+  return new Blob([...out,...cen,new Uint8Array(e.buffer)],{type:type||"application/vnd.oasis.opendocument.spreadsheet"})}
 function rgOds(e,L){L=rgSplit(L);const K=JSON.parse($("odskit").textContent),r2=v=>Math.round(v*100)/100;
   const m=e.from||e.at.slice(0,10),y=m.slice(0,4),mo=+m.slice(5,7)-1,sheet=MOISF[mo].normalize("NFD").replace(/[̀-ͯ]/g,"")+"_"+y;
   const N=L.length,tot=r2(L.reduce((s,d)=>s+(+d.montant||0),0)),max=+e.max||0,deja=+e.deja||0;
@@ -2665,6 +2680,175 @@ async function rgDownload(id){const e=RGET.find(r=>r.id===id);if(!e)throw new Er
   if(e.file!==name){e.file=name;saveRgEt()}
   if(CF.auth)cfFetch("files/documents/regie-etats/"+name,{method:"PUT",headers:{"Content-Type":blob.type},body:blob}).catch(()=>{});
   return name}
+
+// ----- État de régie au format .xlsx, rempli à partir du document type (Paramètres de la régie) -----
+// Document type : celui déposé dans les paramètres (RGCFG.modele, synchronisé), sinon /modeles/etat-regie-avances-type.xlsx
+const XL_DEF={name:"Etat_de_régie_avances_type.xlsx",url:"/modeles/etat-regie-avances-type.xlsx"};
+const XL_MAX=400*1024;   // taille maximale d'un document type déposé
+const b64u8=b=>Uint8Array.from(atob(b),c=>c.charCodeAt(0));
+const u8b64=u=>{let s="";for(let i=0;i<u.length;i+=0x8000)s+=String.fromCharCode.apply(null,u.subarray(i,i+0x8000));return btoa(s)};
+async function xlModel(){const m=RGCFG.modele;if(m&&m.b64)return {name:m.name,bytes:b64u8(m.b64),custom:true};
+  const r=await fetch(new URL(XL_DEF.url,location.origin).href,{cache:"no-cache"});if(!r.ok)throw new Error("Document type par défaut introuvable ("+r.status+").");
+  return {name:XL_DEF.name,bytes:new Uint8Array(await r.arrayBuffer()),custom:false}}
+// lecture d'une archive zip (xlsx) : entrées stockées ou compressées (deflate)
+async function unzipX(u8){const dv=new DataView(u8.buffer,u8.byteOffset,u8.byteLength);let e=-1;
+  for(let i=u8.length-22;i>=Math.max(0,u8.length-65558);i--)if(dv.getUint32(i,true)===0x06054b50){e=i;break}
+  if(e<0)throw new Error("Ce fichier n'est pas un classeur .xlsx valide.");
+  const n=dv.getUint16(e+10,true),out=new Map(),dec=new TextDecoder();let p=dv.getUint32(e+16,true);
+  for(let k=0;k<n;k++){if(dv.getUint32(p,true)!==0x02014b50)throw new Error("Classeur .xlsx endommagé.");
+    const meth=dv.getUint16(p+10,true),csz=dv.getUint32(p+20,true),nl=dv.getUint16(p+28,true),xl=dv.getUint16(p+30,true),cl=dv.getUint16(p+32,true),lo=dv.getUint32(p+42,true);
+    const name=dec.decode(u8.subarray(p+46,p+46+nl)),ds=lo+30+dv.getUint16(lo+26,true)+dv.getUint16(lo+28,true),raw=u8.subarray(ds,ds+csz);
+    let data;if(meth===0)data=raw.slice();else if(meth===8){if(typeof DecompressionStream==="undefined")throw new Error("Navigateur trop ancien pour lire le document type.");
+      data=new Uint8Array(await new Response(new Blob([raw]).stream().pipeThrough(new DecompressionStream("deflate-raw"))).arrayBuffer())}
+    else throw new Error("Compression non prise en charge dans le document type.");
+    out.set(name,data);p+=46+nl+xl+cl}
+  return out}
+// ---- outils sur les références de cellules ----
+const xlCol=s=>{let n=0;for(const c of s)n=n*26+c.charCodeAt(0)-64;return n};
+const xlLet=n=>{let s="";while(n>0){const m=(n-1)%26;s=String.fromCharCode(65+m)+s;n=(n-m-1)/26}return s};
+const xlRef=r=>{const m=/^\$?([A-Z]+)\$?(\d+)$/.exec(r);return m?{c:xlCol(m[1]),r:+m[2]}:null};
+const xlUnesc=t=>t.replace(/&lt;/g,"<").replace(/&gt;/g,">").replace(/&quot;/g,'"').replace(/&apos;/g,"'").replace(/&#10;/g,"\n").replace(/&#(\d+);/g,(_,d)=>String.fromCharCode(+d)).replace(/&amp;/g,"&");
+const xlNorm=t=>String(t||"").normalize("NFD").replace(/[̀-ͯ]/g,"").toLowerCase().replace(/\s+/g," ").trim();
+// décale de k les numéros de ligne ≥ at dans une formule ; les références à une autre feuille (« 'Feuille'!A1:B2 ») restent telles quelles
+function xlShiftF(f,at,k){return f.replace(/"[^"]*"|(?:'[^']*'|[A-Za-z_][\w.]*)!\$?[A-Z]{1,3}\$?\d+(?::\$?[A-Z]{1,3}\$?\d+)?|(\$?)([A-Z]{1,3})(\$?)(\d+)(?![\w(])/g,(m,d1,c,d2,r,off,str)=>{
+  if(c==null)return m;const pre=str[off-1];if(pre&&/[A-Za-z0-9_.!\]]/.test(pre))return m;return +r>=at?`${d1}${c}${d2}${+r+k}`:m})}
+// plage « A1:B9 » : le début suit s'il est ≥ at, la fin s'étend si elle est ≥ at
+function xlShiftRange(sq,at,k){return sq.split(" ").map(rg=>rg.split(":").map(x=>x.replace(/([A-Z]+)(\d+)/,(m,c,r)=>+r>=at?c+(+r+k):m)).join(":")).join(" ")}
+// insère k lignes avant la ligne « at » (cellules vides avec le style de la ligne at−1) et décale tout le reste
+function xlInsertRows(S,at,k){
+  S.xml=S.xml.replace(/<f([^>]*)>([\s\S]*?)<\/f>/g,(x,fa,f)=>`<f${fa}>${xlEsc(xlShiftF(xlUnesc(f),at,k))}</f>`);
+  S.xml=S.xml.replace(/<row r="(\d+)"([^>]*?)(\/>|>([\s\S]*?)<\/row>)/g,(m,r,a,_e,body)=>{r=+r;if(r<at)return m;const nr=r+k;
+    return _e==="/>"?`<row r="${nr}"${a}/>`:`<row r="${nr}"${a}>${body.replace(/(<c r=")([A-Z]+)\d+"/g,(x,p,c)=>`${p}${c}${nr}"`)}</row>`});
+  const tp=(new RegExp(`<row r="${at-1}"([^>]*?)>([\\s\\S]*?)</row>`)).exec(S.xml);
+  let add="";for(let j=0;j<k;j++){const r=at+j;add+=tp?`<row r="${r}"${tp[1]}>${tp[2].replace(/<c r="([A-Z]+)\d+"([^>]*?)(\/>|>[\s\S]*?<\/c>)/g,(x,c,a)=>`<c r="${c}${r}"${a.replace(/ t="\w+"/,"")}/>`)}</row>`:`<row r="${r}"/>`}
+  const nx=[...S.xml.matchAll(/<row r="(\d+)"/g)].map(x=>+x[1]).find(r=>r>=at+k);
+  S.xml=nx?S.xml.replace(new RegExp(`(<row r="${nx}"[ >/])`),add+"$1"):S.xml.replace("</sheetData>",add+"</sheetData>");
+  S.xml=S.xml.replace(/(<mergeCell ref=")([^"]+)"/g,(m,p,v)=>p+v.split(":").map(x=>x.replace(/([A-Z]+)(\d+)/,(y,c,r)=>+r>=at?c+(+r+k):y)).join(":")+'"')
+    .replace(/(sqref=")([^"]+)"/g,(m,p,v)=>p+xlShiftRange(v,at,k)+'"').replace(/(<dimension ref=")([^"]+)"/,(m,p,v)=>p+xlShiftRange(v,at,k)+'"')
+    .replace(/<brk id="(\d+)"/g,(m,r)=>+r>=at?`<brk id="${+r+k}"`:m).replace(/(<conditionalFormatting [^>]*?sqref=")/g,"$1");
+  S.table.xml=S.table.xml.replace(/ ref="([^"]+)"/g,(m,v)=>` ref="${xlShiftRange(v,at,k)}"`);
+  S.shift.push([at,k])}
+const xlEsc=v=>String(v??"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+// ---- lecture / écriture des cellules de la feuille ----
+function xlCells(S){const M=new Map();S.xml.replace(/<c r="([A-Z]+\d+)"([^>]*?)(?:\/>|>([\s\S]*?)<\/c>)/g,(m,ref,a,body)=>{const t=(/ t="(\w+)"/.exec(a)||[])[1],s=(/ s="(\d+)"/.exec(a)||[])[1];
+  const v=(/<v>([\s\S]*?)<\/v>/.exec(body||"")||[])[1],f=(/<f[^>]*>([\s\S]*?)<\/f>/.exec(body||"")||[])[1],is=(/<is>([\s\S]*?)<\/is>/.exec(body||"")||[])[1];
+  let txt=null;if(t==="s"&&v!=null)txt=S.sst[+v]??"";else if(t==="inlineStr"&&is)txt=xlUnesc(is.replace(/<[^>]+>/g,""));else if(t==="str"&&v!=null)txt=xlUnesc(v);
+  M.set(ref,{ref,t,s,v:v!=null?xlUnesc(v):null,f:f!=null?xlUnesc(f):null,txt});return m});return M}
+// écrit une valeur (nombre, texte, date {d:"aaaa-mm-jj"}) en gardant le style de la cellule ; null = cellule vidée
+function xlSet(S,ref,val,o={}){const R=xlRef(ref),row=R.r;
+  let cell;if(val==null||val==="")cell=null;else if(typeof val==="number")cell={t:null,body:`<v>${val}</v>`};
+  else if(val&&val.d){const [y,m,d]=val.d.split("-").map(Number);cell={t:null,body:`<v>${Math.round((Date.UTC(y,m-1,d)-Date.UTC(1899,11,30))/864e5)}</v>`,date:true}}
+  else cell={t:"inlineStr",body:`<is><t xml:space="preserve">${xlEsc(val)}</t></is>`};
+  const re=new RegExp(`<c r="${ref}"([^>]*?)(\\/>|>[\\s\\S]*?<\\/c>)`);let m=re.exec(S.xml);
+  if(!m){if(!new RegExp(`<row r="${row}"[ >/]`).test(S.xml)){const rows=[...S.xml.matchAll(/<row r="(\d+)"/g)].map(x=>+x[1]),nx=rows.find(r=>r>row);
+      S.xml=nx?S.xml.replace(new RegExp(`(<row r="${nx}"[ >])`),`<row r="${row}"></row>$1`):S.xml.replace("</sheetData>",`<row r="${row}"></row></sheetData>`)}
+    S.xml=S.xml.replace(new RegExp(`<row r="${row}"([^>]*?)\\/>`),`<row r="${row}"$1></row>`);
+    const rm=new RegExp(`(<row r="${row}"[^>]*>)([\\s\\S]*?)(<\\/row>)`).exec(S.xml),cs=[...rm[2].matchAll(/<c r="([A-Z]+)\d+"/g)].map(x=>x[1]),nxt=cs.find(c=>xlCol(c)>R.c);
+    const blank=`<c r="${ref}"/>`;S.xml=S.xml.replace(rm[0],rm[1]+(nxt?rm[2].replace(new RegExp(`<c r="${nxt}${row}"`),blank+`<c r="${nxt}${row}"`):rm[2]+blank)+rm[3]);m=re.exec(S.xml)}
+  let a=m[1].replace(/ t="\w+"/,"");if(o.s!=null)a=a.replace(/ s="\d+"/,"")+` s="${o.s}"`;
+  if(cell&&cell.date&&S.dateS){const s0=(/ s="(\d+)"/.exec(a)||[])[1]||"0";a=a.replace(/ s="\d+"/,"")+` s="${S.dateS(+s0)}"`}
+  S.xml=S.xml.replace(m[0],cell?`<c r="${ref}"${a}${cell.t?` t="${cell.t}"`:""}>${cell.body}</c>`:`<c r="${ref}"${a}/>`)}
+// remplace une formule par sa valeur calculée (gardée en cache) ou la marque à recalculer
+function xlCache(S,ref,v){const re=new RegExp(`<c r="${ref}"([^>]*?)>(<f[^>]*>[\\s\\S]*?<\\/f>)(?:<v>[\\s\\S]*?<\\/v>|<v\\/>)?<\\/c>`);
+  S.xml=S.xml.replace(re,(m,a,f)=>{a=a.replace(/ t="\w+"/,"");return v==null?`<c r="${ref}"${a}>${f}</c>`:typeof v==="number"?`<c r="${ref}"${a} t="n">${f}<v>${v}</v></c>`:`<c r="${ref}"${a} t="str">${f}<v>${xlEsc(v)}</v></c>`})}
+// calcule les formules simples de la feuille (SOMME, SOMME.SI sur colonnes, + et −, SI(x="";"";…)) ; les autres sont recalculées à l'ouverture
+function xlEval(S){for(let pass=0;pass<4;pass++){const C=xlCells(S),num=r=>{const c=C.get(r);if(!c)return 0;if(c.f!=null&&c.v==null)return NaN;const n=c.t==="s"||c.t==="inlineStr"||c.t==="str"?NaN:parseFloat(c.v);return isNaN(n)?0:n};
+    const rng=(a,b)=>{const A=xlRef(a),B=xlRef(b),o=[];for(let r=A.r;r<=B.r;r++)for(let c=A.c;c<=B.c;c++)o.push(xlLet(c)+r);return o};
+    const col=(c)=>[...C.keys()].filter(r=>r.replace(/\d+/,"")===c);
+    C.forEach(c=>{if(c.f==null)return;const f=c.f.replace(/\$/g,"").trim();let v,m;
+      if(m=/^SUM\(([A-Z]+\d+):([A-Z]+\d+)\)$/i.exec(f))v=rng(m[1],m[2]).reduce((s,r)=>s+num(r),0);
+      else if(m=/^SUMIF\(([A-Z]+):\1,([A-Z]+\d+),([A-Z]+):\3\)$/i.exec(f)){const key=String((C.get(m[2])||{}).v??(C.get(m[2])||{}).txt??"").trim();
+        v=key===""?0:col(m[1]).reduce((s,r)=>{const k=C.get(r),kv=String(k.txt??k.v??"").trim();return kv===key?s+num(m[3]+r.replace(/[A-Z]+/,"")):s},0)}
+      else if(/^[A-Z]+\d+([+-][A-Z]+\d+)+$/i.test(f)){v=0;f.replace(/([+-]?)([A-Z]+\d+)/gi,(x,sg,r)=>{v+=(sg==="-"?-1:1)*num(r.toUpperCase())})}
+      else if(m=/^IF\(([A-Z]+\d+)="","",/i.exec(f)){const k=C.get(m[1]);if(!k||(k.txt??k.v??"")===""){xlCache(S,c.ref,"");return}}
+      if(v!=null&&!isNaN(v))xlCache(S,c.ref,Math.round(v*100)/100);else if(v==null||isNaN(v))xlCache(S,c.ref,null)})}}
+// ---- production du fichier ----
+async function rgXlsx(e,L0,model){const r2=v=>Math.round(v*100)/100,L=rgSplit(L0);model=model||await xlModel();
+  const F=await unzipX(model.bytes),dec=new TextDecoder(),enc=new TextEncoder(),txt=n=>F.has(n)?dec.decode(F.get(n)):null;
+  const rels=p=>{const d=p.replace(/[^/]+$/,""),t=txt(d+"_rels/"+p.split("/").pop()+".rels");return t?[...t.matchAll(/<Relationship ([^>]*?)\/?>/g)].map(x=>({id:(/Id="([^"]+)"/.exec(x[1])||[])[1],type:(/Type="([^"]+)"/.exec(x[1])||[])[1]||"",target:decodeURIComponent(new URL((/Target="([^"]+)"/.exec(x[1])||[])[1],"http://z/"+d).pathname.slice(1))})):[]};
+  // chaînes partagées
+  let sstX=txt("xl/sharedStrings.xml")||"";const sstSi=[...sstX.matchAll(/<si>([\s\S]*?)<\/si>/g)].map(x=>x[1]),sst=sstSi.map(s=>xlUnesc([...s.matchAll(/<t[^>]*>([\s\S]*?)<\/t>/g)].map(x=>x[1]).join("")));
+  // feuille à remplir : celle qui porte le tableau des dépenses (en-têtes « date » et « montant »)
+  const wbRels=rels("xl/workbook.xml"),wbX=txt("xl/workbook.xml");let S=null;
+  for(const sh of wbX.matchAll(/<sheet [^>]*?r:id="([^"]+)"[^>]*>/g)){const p=(wbRels.find(r=>r.id===sh[1])||{}).target;if(!p||!F.has(p))continue;
+    const tb=rels(p).filter(r=>/\/table$/.test(r.type));for(const t of tb){const tx=txt(t.target);if(!tx)continue;const cols=[...tx.matchAll(/<tableColumn [^>]*?name="([^"]*)"/g)].map(x=>xlNorm(xlUnesc(x[1])));
+      if(cols.some(c=>/date/.test(c))&&cols.some(c=>/montant/.test(c))){S={path:p,xml:txt(p),sst,table:{path:t.target,xml:tx,cols},shift:[]};break}}if(S)break}
+  if(!S)throw new Error("Le document type doit contenir un tableau des dépenses (Insertion › Tableau) avec au moins les colonnes « Date » et « Montant ».");
+  // style date : copie du style de la cellule avec le format jj/mm/aaaa
+  let stX=txt("xl/styles.xml");{const memo=new Map();S.dateS=s=>{if(memo.has(s))return memo.get(s);
+      let id=(/<numFmt numFmtId="(\d+)" formatCode="dd\/mm\/yyyy"/.exec(stX)||[])[1];
+      if(!id){id=String(Math.max(163,...[...stX.matchAll(/numFmtId="(\d+)"/g)].map(x=>+x[1]))+1);
+        stX=/<numFmts/.test(stX)?stX.replace(/<numFmts[^>]*?count="(\d+)"[^>]*>/,(m,n)=>`<numFmts count="${+n+1}"><numFmt numFmtId="${id}" formatCode="dd/mm/yyyy"/>`):stX.replace(/(<styleSheet[^>]*>)/,`$1<numFmts count="1"><numFmt numFmtId="${id}" formatCode="dd/mm/yyyy"/></numFmts>`)}
+      const xs=/<cellXfs[^>]*>([\s\S]*?)<\/cellXfs>/.exec(stX),xf=[...xs[1].matchAll(/<xf [^>]*?(?:\/>|>[\s\S]*?<\/xf>)/g)].map(x=>x[0]);
+      const nx=(xf[s]||xf[0]).replace(/numFmtId="\d+"/,`numFmtId="${id}"`).replace(/ applyNumberFormat="\w+"/,"").replace(/^<xf /,'<xf applyNumberFormat="1" ');
+      stX=stX.replace(xs[0],`<cellXfs count="${xf.length+1}">${xs[1]}${nx}</cellXfs>`);memo.set(s,xf.length);return xf.length}}
+  // ligne d'astuce à effacer avant signature (commentaire « … à effacer … ») : texte et commentaire retirés
+  const sRels=rels(S.path),cm=sRels.find(r=>/\/comments$/.test(r.type));let dropCm=false;
+  if(cm&&F.has(cm.target)){const cx=txt(cm.target);for(const c of cx.matchAll(/<comment ref="([A-Z]+)(\d+)"[\s\S]*?<\/comment>/g))if(/effacer/i.test(c[0])){dropCm=true;
+      const row=+c[2];xlCells(S).forEach(k=>{if(xlRef(k.ref).r===row&&k.f==null)xlSet(S,k.ref,null,{s:0})})}}
+  // tableau : colonnes reconnues par leur intitulé
+  const [t0,t1]=/ ref="([A-Z]+\d+):([A-Z]+\d+)"/.exec(S.table.xml).slice(1).map(xlRef),hdr=t0.r;
+  const key=n=>/date/.test(n)?"date":/tiers|fournisseur/.test(n)?"tiers":/paiement|reglement/.test(n)?"pay":/nature/.test(n)?"nat":/objet|libelle/.test(n)?"obj":/montant/.test(n)?"mt":/compte|article/.test(n)?"cpt":/(pj|piece|justif)/.test(n)?"pj":null;
+  const CO={};S.table.cols.forEach((n,i)=>{const k=key(n);if(k&&!CO[k])CO[k]=xlLet(t0.c+i)});
+  const C0=xlCells(S),rowTxt=r=>[...C0.values()].filter(c=>xlRef(c.ref).r===r&&c.txt).map(c=>xlNorm(c.txt)).join(" ");
+  let last=t1.r;if(/total/.test(rowTxt(t1.r)))last--;const cap=last-hdr;
+  if(L.length>cap)xlInsertRows(S,cap>=2?last:last+1,L.length-cap);
+  const payX=p=>p==="Carte bancaire"?"CB":p==="Espèces"?"Espèce":p||"CB";
+  L.forEach((d,i)=>{const r=hdr+1+i,P=(c,v,o)=>c&&xlSet(S,c+r,v,o),pc=String(d.piece??"");
+    P(CO.date,d.date?{d:d.date}:"");P(CO.tiers,d.tiers||"");P(CO.pay,payX(d.pay)+(d.pay==="Chèque"&&d.cheque?" n° "+d.cheque:""));
+    P(CO.nat,d.nature||natTxt(d.compte,nameOf(d.compte)));P(CO.obj,d.objet||"");P(CO.mt,r2(+d.montant||0));
+    P(CO.cpt,/^\d+$/.test(String(d.compte))?+d.compte:String(d.compte||""));P(CO.pj,/^\d+$/.test(pc)?+pc:pc)});
+  const tot=r2(L.reduce((s,d)=>s+(+d.montant||0),0)),max=+e.max||0,deja=+e.deja||0;
+  // avance : la valeur va dans la cellule à droite de l'intitulé
+  {const C=xlCells(S),right=c=>{const R=xlRef(c.ref);return xlLet(R.c+1)+R.r};
+    C.forEach(c=>{const t=xlNorm(c.txt);if(!t)return;if(/montant maximal/.test(t))xlSet(S,right(c),max);else if(/deja/.test(t)&&/consomm/.test(t))xlSet(S,right(c),deja)})}
+  // synthèse par compte : comptes de l'état absents de la liste ajoutés (lignes libres, sinon lignes insérées)
+  {const scan=()=>{const C=xlCells(S),h=[...C.values()].find(c=>xlRef(c.ref).r>t1.r&&/^compte$/.test(xlNorm(c.txt)));if(!h)return null;
+      const H=xlRef(h.ref),mc=[...C.values()].find(c=>xlRef(c.ref).r===H.r&&xlRef(c.ref).c>H.c&&/montant/.test(xlNorm(c.txt)));if(!mc)return null;const M=xlRef(mc.ref);
+      const acc=[],free=[];let tr=null;for(let r=H.r+1;r<H.r+400;r++){const a=C.get(xlLet(H.c)+r),txtR=[...C.values()].filter(c=>xlRef(c.ref).r===r).map(c=>xlNorm(c.txt||"")).join(" ");
+        if(/total/.test(txtR)){tr=r;break}if(a&&(a.v!=null||a.txt))acc.push({r,k:String(a.txt??a.v).trim()});else free.push(r)}
+      return tr?{H,M,acc,free,tr}:null};
+    let Y=scan();if(Y){const have=new Set(Y.acc.map(a=>a.k)),extra=[...new Set(L.map(d=>String(d.compte)))].filter(k=>k&&!have.has(k));
+      if(extra.length>Y.free.length){const at=Y.free.length?Y.free[0]:Y.acc.length?Y.acc[Y.acc.length-1].r:Y.tr;xlInsertRows(S,at,extra.length-Y.free.length);Y=scan()}
+      const lr=Y.acc.length?Y.acc[Y.acc.length-1].r:null,stC=lr?(xlCells(S).get(xlLet(Y.H.c)+lr)||{}).s:null,stM=lr?(xlCells(S).get(xlLet(Y.M.c)+lr)||{}).s:null;
+      const tc=CO.cpt||"H",tm=CO.mt||"G";
+      extra.forEach((k,j)=>{const r=Y.free[j];if(r==null)return;xlSet(S,xlLet(Y.H.c)+r,/^\d+$/.test(k)?+k:k,stC!=null?{s:stC}:{});
+        const ref=xlLet(Y.M.c)+r;xlSet(S,ref,0,stM!=null?{s:stM}:{});S.xml=S.xml.replace(new RegExp(`(<c r="${ref}"[^>]*>)<v>0<\\/v>`),`$1<f>SUMIF(${tc}:${tc},${xlLet(Y.H.c)}${r},${tm}:${tm})</f><v>0</v>`)})}}
+  // textes entre crochets : établissement, dates de la première et de la dernière facture, date du jour…
+  const ds=L.map(d=>d.date).filter(Boolean).sort(),dFr=t=>t?`${t.slice(8,10)}/${t.slice(5,7)}/${t.slice(0,4)}`:"",today=new Date().toISOString().slice(0,10);
+  const dA=ds[0]||e.from||"",dB=ds[ds.length-1]||e.to||"";let nDate=0;
+  const fill=t=>t.replace(/\[([^\]\n]{1,40})\]/g,(m,k)=>{const n=xlNorm(k);
+    if(/^date du jour$|^aujourd'?hui$/.test(n))return dFr(today);if(/^date$/.test(n))return dFr(nDate++%2?dB:dA);
+    if(/^date (de )?(la )?premiere/.test(n)||/^date de debut|^debut$/.test(n))return dFr(dA);if(/^date (de )?(la )?derniere/.test(n)||/^date de fin|^fin$/.test(n))return dFr(dB);
+    if(/^etablissement$|^structure$|^nom de l'?etablissement$/.test(n))return rgName();if(/^regie$|^nom de la regie$/.test(n))return rgName();
+    if(/^(n°|no|numero)( de l'?etat)?$/.test(n))return e.num||"";if(/^annee$/.test(n))return String(etYear(e));
+    if(/^total$|^montant total$/.test(n))return eurF(tot);return m});
+  const fillX=x=>x.replace(/(<t(?: [^>]*)?>)([\s\S]*?)(<\/t>)/g,(m,a,t,b)=>a+xlEsc(fill(xlUnesc(t)))+b);
+  // ordre de lecture : chaînes dans l'ordre des cellules de la feuille, pour que [DATE] … [DATE] donne début puis fin
+  {const order=[];xlCells(S).forEach(c=>{if(c.t==="s"&&c.v!=null&&!order.includes(+c.v))order.push(+c.v)});
+    const done=sstSi.slice();order.forEach(i=>{done[i]=fillX(sstSi[i])});done.forEach((s,i)=>{if(!order.includes(i))done[i]=fillX(s)});
+    let k=0;sstX=sstX.replace(/<si>([\s\S]*?)<\/si>/g,()=>`<si>${done[k++]}</si>`)}
+  S.xml=S.xml.replace(/(<is>)([\s\S]*?)(<\/is>)/g,(m,a,t,b)=>a+fillX(t)+b);
+  xlEval(S);
+  // écriture du classeur
+  F.set(S.path,enc.encode(S.xml));F.set(S.table.path,enc.encode(S.table.xml));if(sstX)F.set("xl/sharedStrings.xml",enc.encode(sstX));F.set("xl/styles.xml",enc.encode(stX));
+  if(dropCm){const rp=S.path.replace(/[^/]+$/,"")+"_rels/"+S.path.split("/").pop()+".rels",drop=sRels.filter(r=>/\/(comments|vmlDrawing)$/.test(r.type));
+    let rx=txt(rp);drop.forEach(r=>{rx=rx.replace(new RegExp(`<Relationship [^>]*?Id="${r.id}"[^>]*?\\/>`),"");F.delete(r.target)});F.set(rp,enc.encode(rx));
+    S.xml=S.xml.replace(/<legacyDrawing [^>]*\/>/,"");F.set(S.path,enc.encode(S.xml));
+    let ct=txt("[Content_Types].xml");drop.forEach(r=>{ct=ct.replace(new RegExp(`<Override PartName="/${r.target.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")}"[^>]*\\/>`),"")});F.set("[Content_Types].xml",enc.encode(ct))}
+  // zone d'impression étendue aux lignes ajoutées ; recalcul complet à l'ouverture
+  let wb=wbX;S.shift.forEach(([at,k])=>{wb=wb.replace(/(<definedName [^>]*>)([\s\S]*?)(<\/definedName>)/g,(m,a,v,b)=>a+v.replace(/\$([A-Z]+)\$(\d+)/g,(x,c,r)=>+r>=at?`$${c}$${+r+k}`:x)+b)});
+  wb=/<calcPr /.test(wb)?wb.replace(/<calcPr /,'<calcPr fullCalcOnLoad="1" ').replace(/ fullCalcOnLoad="\w+"(?=[^>]* fullCalcOnLoad)/,""):wb.replace("</workbook>",'<calcPr fullCalcOnLoad="1"/></workbook>');
+  F.set("xl/workbook.xml",enc.encode(wb));
+  const order=["[Content_Types].xml",...[...F.keys()].filter(n=>n!=="[Content_Types].xml")];
+  const blob=zipStore(order.map(n=>({name:n,data:F.get(n)})),"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");
+  const m=e.from||e.at.slice(0,10),y=m.slice(0,4),mo=+m.slice(5,7)-1;
+  return {blob,name:`État de régie${e.num?" n° "+String(e.num).replace(/\//g,"-"):""} - ${rgName()} - ${MOISF[mo]} ${y}${rgSuf(e)}.xlsx`,lines:L.length,tot}}
+async function rgXlsxDownload(id){const e=RGET.find(r=>r.id===id);if(!e)throw new Error("état introuvable");
+  if(e.max==null)e.max=RGCFG.max??9000;if(e.deja==null)e.deja=rgDeja(etYear(e),e.at);
+  const L=REGD.filter(d=>d.etat===id).sort((a,b)=>String(a.piece).localeCompare(String(b.piece),"fr",{numeric:true})),{blob,name}=await rgXlsx(e,L);
+  dlBlob(blob,name);if(e.xlsx!==name){e.xlsx=name;saveRgEt()}
+  if(CF.auth)cfFetch("files/documents/regie-etats/"+name,{method:"PUT",headers:{"Content-Type":blob.type},body:blob}).catch(()=>{});return name}
 
 function rgOpen(id){if(RO&&(id!=="new"||!dgActive()))return;RGE=id;const d=id==="new"?{date:new Date().toISOString().slice(0,10)}:REGD.find(x=>x.id===id)||{};const F=$("rgf");
   const acc=rgAccs();F.compte.innerHTML='<option value="">— choisir —</option>'+acc.map(([k,v])=>`<option value="${esc(k)}">${esc(k)}</option>`).join("");
