@@ -104,12 +104,26 @@ export async function recapAcces(request, env, url, rest, ctx) {
       if (vt.every((p) => p.compte && p.montant > 0) && Math.abs(tot - montant) < 0.01) dep.vt = vt;
     }
     if (!dep.compte) return json({ error: "compte manquant" }, 400);
+    // modification d'une dépense déjà intégrée : seulement la sienne, tant qu'elle n'est pas numérotée
+    // (comprise dans un état de régie) ni rapprochée d'une situation budgétaire (engagement)
+    let replace = null;
+    if (b.replace != null) {
+      replace = String(b.replace);
+      if (!/^[A-Za-z0-9_-]{3,80}$/.test(replace)) return json({ error: "dépense invalide" }, 400);
+      const cur = await getJson(env, "etat/courant.json");
+      const t = cur && cur.regie && Array.isArray(cur.regie.depenses) ? cur.regie.depenses.find((x) => x && x.id === replace) : null;
+      if (!t) return json({ error: "dépense introuvable : elle n'a peut-être pas encore été intégrée par l'administrateur" }, 404);
+      if (t.by !== d.id) return json({ error: "tu ne peux modifier que tes propres dépenses" }, 403);
+      if (t.etat || (t.piece != null && t.piece !== "")) return json({ error: "dépense déjà numérotée : elle ne peut plus être modifiée" }, 409);
+      if (t.rap) return json({ error: "engagement rapproché d'une situation budgétaire : il ne peut plus être modifié" }, 409);
+    }
     const at = new Date().toISOString();
     const key = `acces/saisies/${Date.now()}-${d.id}-${rid(6)}.json`;
-    await put(env, key, { by: { id: d.id, nom: d.nom, prenom: d.prenom, email: d.email }, at, d: dep });
+    await put(env, key, { by: { id: d.id, nom: d.nom, prenom: d.prenom, email: d.email }, at, d: dep, ...(replace ? { replace } : {}) });
     d.last = at;
     await put(env, `acces/demandes/${d.id}.json`, d);
-    ctx.waitUntil(notifyAll(env, { title: "Nouvelle dépense", body: `${d.prenom} ${d.nom} : ${dep.tiers || dep.objet || "dépense"} · ${montant.toLocaleString("fr-FR", { style: "currency", currency: "EUR" })}`, url: "/#regie", tag: "saisie" }, subject(url)));
+    const eur = montant.toLocaleString("fr-FR", { style: "currency", currency: "EUR" });
+    ctx.waitUntil(notifyAll(env, { title: replace ? "Dépense modifiée" : "Nouvelle dépense", body: `${d.prenom} ${d.nom} : ${dep.tiers || dep.objet || "dépense"} · ${eur}`, url: "/#regie", tag: "saisie" }, subject(url)));
     return json({ ok: true, key: key.split("/").pop() });
   }
   // demande d'augmentation du prévisionnel d'une période (dépense bloquée)

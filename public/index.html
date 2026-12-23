@@ -275,6 +275,7 @@ select{font:inherit;font-size:.85rem;padding:7px 8px;border-radius:10px;border:1
 .pbtt{border-top:2px solid var(--ln)!important;margin-top:2px;font-weight:700;align-items:center!important}.pbtt span{font-size:1rem}.pbtt b{font-size:1.35rem}
 .fxb{display:inline-grid;place-items:center;width:18px;height:18px;margin-left:6px;border-radius:50%;font:800 11px/1 Barlow,system-ui,sans-serif;font-style:normal;color:#fff;background:color-mix(in srgb,var(--a) 72%,var(--card));vertical-align:1px}.pbck{font-size:.75rem;color:var(--mu);text-align:right;margin:-2px 0 4px}
 /* pied de la fenêtre des périodes : légende du montant figé à gauche, contrôle du disponible à droite */
+.qrw{display:flex;justify-content:center;margin:6px 0 10px}.qri{width:240px;height:240px;image-rendering:pixelated;background:#fff;border-radius:8px}.qru{width:100%;font-size:.78rem;margin:4px 0 2px}#mdb a.tbtn{text-decoration:none;display:inline-flex;align-items:center}
 .pbft{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:-2px 0 4px}.pbft .pbck{margin:0;margin-left:auto}
 .pblg{flex:none;display:inline-flex;align-items:center;gap:5px;font-size:.7rem;color:var(--mu);white-space:nowrap}.pblg .fxb{width:14px;height:14px;margin:0;font-size:9px;vertical-align:0}
 .pcw.big .pam small{font-size:.72rem}.pcw.big .pam b{font-size:1.4rem}
@@ -930,7 +931,7 @@ details.dsec>summary::after,details.rgsub>summary::after,details.rgdl>summary::a
 .dgpb{margin-top:10px}.dgpn{margin:10px 0 0}
 </style></head>
 <body><main>
-<h1><span class="ti"><svg viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="17" style="fill:var(--acl,#2a6fb0)"/><path d="M8 25.5a11 11 0 0 1 20 0" fill="none" stroke="rgba(255,255,255,.35)" stroke-width="2.6" stroke-linecap="round"/><text x="18" y="24" text-anchor="middle" font-family="system-ui,-apple-system,Segoe UI,sans-serif" font-weight="800" font-size="17" fill="#fff">€</text><circle cx="27.5" cy="9" r="3" fill="#e6b84a"/></svg><span class="tt"><span id="ttl">App Budget</span><small class="ver">v261211.1</small></span></span>
+<h1><span class="ti"><svg viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="17" style="fill:var(--acl,#2a6fb0)"/><path d="M8 25.5a11 11 0 0 1 20 0" fill="none" stroke="rgba(255,255,255,.35)" stroke-width="2.6" stroke-linecap="round"/><text x="18" y="24" text-anchor="middle" font-family="system-ui,-apple-system,Segoe UI,sans-serif" font-weight="800" font-size="17" fill="#fff">€</text><circle cx="27.5" cy="9" r="3" fill="#e6b84a"/></svg><span class="tt"><span id="ttl">App Budget</span><small class="ver">v261223.1</small></span></span>
   <span class="hb"><span class="urd" id="urd" hidden><button type="button" class="sgb" id="undo" aria-label="Annuler la dernière modification" title="Annuler"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg></button><button type="button" class="sgb" id="redo" aria-label="Rétablir la modification" title="Rétablir"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 14 5-5-5-5"/><path d="M20 9H9.5a5.5 5.5 0 0 0 0 11H13"/></svg></button></span><span class="hbr hmn"><button type="button" class="sgb" data-pg="home">Suivi</button><button type="button" class="sgb" data-pg="reg">Budget</button><button type="button" class="sgb" data-pg="set">Paramètres</button><button type="button" class="sgb" id="nav2" hidden></button><i class="nsep" id="nsep" hidden></i><button type="button" class="sgb" id="nav" hidden>Paramètres<svg class="chv" viewBox="0 0 12 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4l6 8-6 8"/></svg></button><button class="tbtn" id="fs" aria-label="Plein écran" title="Plein écran"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg></button></span></span>
 </h1>
 <div class="sub"><div id="org"></div><div>Dépenses <span id="yr"></span> · <span id="dtw">situation au <b id="dt"></b></span><span id="tsti" hidden> · <b class="tsti" title="Augmentation du budget global"><svg class="tsic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-label="Augmentation du budget"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg><span></span></b></span></div></div>
@@ -2201,6 +2202,13 @@ async function cfList(){if(!CF.auth)return;
       ["Situations budgétaires",x=>x.key.startsWith("documents/situations/")],["États de régie importés",x=>x.key.startsWith("documents/regie/")],["Autres documents",x=>x.key.startsWith("documents/")&&!/^documents\/(situations|regie)\//.test(x.key)]];
     $("cflist").innerHTML=grp.map(([t,fn])=>{const l=fs.filter(fn);return l.length?`<details class="cfg"><summary><span>${t}</span><i>${l.length}</i></summary>`+l.map(x=>`<div class="cff"><div class="n">${esc(x.key.split("/").pop())}${/^documents\/regie/.test(x.key)?rgInfo(x.key):""}<small>${new Date(x.uploaded).toLocaleString("fr-FR")} · ${(x.size/1024).toLocaleString("fr-FR",{maximumFractionDigits:0})} Ko</small></div>${x.key.endsWith(".json")?`<button class="tbtn" data-cfr="${esc(x.key)}">Restaurer</button>`:`<a class="tbtn" href="/api/files/${x.key.split("/").map(encodeURIComponent).join("/")}?token=${encodeURIComponent(CF.tok)}" target="_blank" rel="noopener">Ouvrir</a>`}<button class="tbtn" data-cfd="${esc(x.key)}" aria-label="Supprimer">✕</button></div>`).join("")+"</details>":""}).join("")||'<div class="note" style="margin-top:8px">Aucun fichier enregistré pour l\'instant.</div>'}
   catch(e){$("cflist").innerHTML=`<div class="note ko">${esc(e.message)}</div>`}}
+// ----- QR code d'un lien (bibliothèque locale /lib/qrcode.min.js, aucun service extérieur) -----
+async function qrImg(text,cell=6){if(typeof qrcode==="undefined")await loadScript(new URL("/lib/qrcode.min.js",location.origin).href);
+  const q=qrcode(0,"M");q.addData(text,"Byte");q.make();return q.createDataURL(cell,4)}
+async function qrShow(url,title,note,file){let src;try{src=await qrImg(url)}catch(e){openModal(`<h3>${esc(title)}</h3><p class="note ko">QR code impossible à créer (${esc(e.message||"erreur")}).</p><div class="mbt"><button class="tbtn pri" data-close>Fermer</button></div>`);return}
+  openModal(`<h3>${esc(title)}</h3><div class="qrw"><img class="qri" src="${src}" alt="QR code du lien" width="240" height="240"></div><p class="note">${note}</p><input type="text" class="qru" readonly value="${esc(url)}" aria-label="Lien">
+    <div class="mbt"><a class="tbtn" href="${src}" download="${esc(file||"qr-code")}.gif">Télécharger l'image</a><button class="tbtn" id="qrcp">Copier le lien</button><button class="tbtn pri" data-close>Fermer</button></div>`,
+  ()=>{$("qrcp").onclick=async()=>{try{await navigator.clipboard.writeText(url);$("qrcp").textContent="Lien copié ✓"}catch(_){document.querySelector("#mdb .qru").select()}}})}
 // ----- lien de consultation (code secret stocké dans R2 : partage/code.json) -----
 let RCP="";
 const rcpUrl=()=>location.origin+"/recap/"+RCP;
@@ -2209,11 +2217,14 @@ async function rcpLoad(){try{const r=await cfFetch("files/partage/code.json");RC
 function rcpRender(){const el=$("rcp");if(!el)return;
   if(!CF.auth){el.innerHTML='<p class="note" style="margin:0">Connecte d\'abord la sauvegarde en ligne (Cloudflare) pour gérer le lien.</p>';return}
   el.innerHTML=RCP?`<div class="rcpl"><input type="text" readonly value="${esc(rcpUrl())}" aria-label="Lien de consultation"></div>
-    <div class="qa" style="margin-top:8px"><button class="tbtn pri" data-rcp="copy">Copier le lien</button><button class="tbtn" data-rcp="new">Nouveau lien</button><button class="tbtn" data-rcp="off">Désactiver</button></div>`
+    <div class="qa" style="margin-top:8px"><button class="tbtn pri" data-rcp="copy">Copier le lien</button><button class="tbtn" data-rcp="qr">QR code</button><button class="tbtn" data-rcp="new">Nouveau lien</button><button class="tbtn" data-rcp="off">Désactiver</button></div>`
     :`<button class="tbtn pri" data-rcp="new">Créer un lien de consultation</button>`}
 async function rcpSet(code){try{if(code)await cfFetch("files/partage/code.json",{method:"PUT",headers:{"Content-Type":"application/json"},body:JSON.stringify({code,at:new Date().toISOString()})});
     else await cfFetch("files/partage/code.json",{method:"DELETE"});RCP=code;rcpRender()}catch(e){$("cfst").innerHTML=`<span class="ko">${esc(e.message)}</span>`}}
+document.addEventListener("click",e=>{const b=e.target.closest("[data-dlq]");if(!b)return;const d=DLG.list.find(x=>x.id===b.dataset.dlq);
+  qrShow(rcpUrl(),"Lien de consultation"+(d?` — ${d.prenom} ${d.nom}`:""),"Fais scanner ce code pour ouvrir la page de consultation. La personne y retrouve son accès si elle a déjà son lien personnel sur l'appareil ; sinon, elle l'ouvre depuis son lien personnel (QR code affiché dans sa page).","qr-consultation")});
 document.addEventListener("click",async e=>{const b=e.target.closest("[data-rcp]");if(!b)return;const k=b.dataset.rcp;
+  if(k==="qr"){qrShow(rcpUrl(),"Lien de consultation","Scanne ce code avec l'appareil photo d'un téléphone pour ouvrir la page de consultation. Depuis cette page, une personne peut demander l'accès à la saisie de dépenses.","qr-consultation");return}
   if(k==="copy"){try{await navigator.clipboard.writeText(rcpUrl());b.textContent="Lien copié ✓";setTimeout(()=>b.textContent="Copier le lien",1600)}catch(_){$("rcp").querySelector("input").select()}}
   else if(k==="new"){if(RCP)openModal(`<h3>Créer un nouveau lien ?</h3><p class="note">L'ancien lien ne fonctionnera plus.</p><div class="mbt"><button class="tbtn" data-close>Non</button><button class="tbtn pri" id="mrcp">Oui, nouveau lien</button></div>`,()=>{$("mrcp").onclick=()=>{closeModal();rcpSet(rcpCode())}});else rcpSet(rcpCode())}
   else if(k==="off")openModal(`<h3>Désactiver la page de consultation ?</h3><p class="note">Le lien actuel ne fonctionnera plus.</p><div class="mbt"><button class="tbtn" data-close>Non</button><button class="tbtn pri" id="mrcp">Oui, désactiver</button></div>`,()=>{$("mrcp").onclick=()=>{closeModal();rcpSet("")}});
@@ -2230,12 +2241,22 @@ async function dlgLoad(force){if(RO||!CF.auth)return dlgRender();if(!force&&Date
   dlgRender();dlgBadge();await dlgImport()}
 // dépenses saisies par les personnes autorisées : intégrées à la liste, puis retirées du serveur
 async function dlgImport(){try{const r=await cfFetch("files?prefix="+encodeURIComponent("acces/saisies/"));if(!r.ok)return;const F=(await r.json()).files||[];let n=0;
+  const refus=[];
   for(const f of F){const g=await cfFetch("files/"+f.key);if(!g.ok)continue;const o=await g.json(),x=o.d||{},by=o.by||{};
     const id="dl"+f.key.split("/").pop().replace(/\.json$/,"").replace(/[^a-z0-9]/gi,"");
+    if(o.replace){const t=REGD.find(d=>d.id===o.replace),who=`${by.prenom||""} ${by.nom||""}`.trim()||"Personne autorisée";
+      // seulement sa propre dépense, ni numérotée ni rapprochée (vérifié aussi par le serveur à l'envoi)
+      if(t&&t.by&&t.by===by.id&&!t.etat&&!(t.piece!=null&&t.piece!=="")&&!t.rap){
+        Object.assign(t,{date:x.date||t.date,montant:+x.montant||0,tiers:x.tiers||"",objet:x.objet||"",compte:String(x.compte||t.compte),nature:x.nature||"",pay:x.pay||"Carte bancaire",cheque:x.cheque||"",
+          per:PH.some(p=>p.id===x.per)?x.per:t.per,nf:!!x.nf,modif:o.at||new Date().toISOString()});
+        if(Array.isArray(x.vt)&&x.vt.length>1)t.vt=x.vt;else delete t.vt;n++;saveRegD()}
+      else refus.push(`${esc(who)} : ${esc(x.tiers||x.objet||"dépense")} · ${(+x.montant||0).toLocaleString("fr-FR",{style:"currency",currency:"EUR"})} — ${!t?"dépense introuvable":t.rap?"engagement rapproché":"dépense déjà numérotée"}`);
+      await cfFetch("files/"+f.key,{method:"DELETE"});continue}
     if(!REGD.some(d=>d.id===id)){REGD.push({id,date:x.date||"",montant:+x.montant||0,tiers:x.tiers||"",objet:x.objet||"",compte:String(x.compte||""),nature:x.nature||"",pay:x.pay||"Carte bancaire",cheque:x.cheque||"",
       per:PH.some(p=>p.id===x.per)?x.per:"",nf:!!x.nf,...(Array.isArray(x.vt)&&x.vt.length>1?{vt:x.vt}:{}),user:`${by.prenom||""} ${by.nom||""}`.trim()||"Personne autorisée",by:by.id||"",recue:o.at||""});n++;saveRegD()}
     await cfFetch("files/"+f.key,{method:"DELETE"})}
-  if(n){setDate();route()}}catch(_){}}
+  if(n){setDate();route()}
+  if(refus.length)openModal(`<h3>Modification${refus.length>1?"s":""} non appliquée${refus.length>1?"s":""}</h3><p class="note">${refus.join("<br>")}</p><div class="mbt"><button class="tbtn pri" data-close>OK</button></div>`)}catch(_){}}
 function dlgBadge(){const n=DLG.list.filter(d=>d.status==="attente").length+DLG.prev.length,b=document.querySelector('.hmn [data-pg="set"]');
   if(b){let i=b.querySelector(".nbdg");if(n){if(!i){i=document.createElement("i");i.className="nbdg";b.appendChild(i)}i.textContent=n;i.title=`${n} demande${n>1?"s":""} d'accès`}else if(i)i.remove()}
   const sm=document.querySelector("#ext>summary");if(sm){let i=sm.querySelector(".nbdg");if(n){if(!i){i=document.createElement("i");i.className="nbdg";i.style.marginLeft="8px";sm.appendChild(i)}i.textContent=n}else if(i)i.remove()}}
@@ -2249,7 +2270,7 @@ function dlgRender(){const el=$("dlg");if(!el)return;
    +(W.length?W.map(d=>`<div class="dlgr">${who(d,"demande du "+fdt(d.at))}<div class="dlga"><button class="tbtn" data-dlg="refuser" data-id="${d.id}">Refuser</button><button class="tbtn pri" data-dlg="accepter" data-id="${d.id}">Accepter</button></div></div>`).join(""):'<p class="note" style="margin:0">Aucune demande en attente.</p>')
    +(DLG.prev.length?`<div class="dlgh">Prévisionnel à augmenter<i class="dlgn">${DLG.prev.length}</i></div>`+DLG.prev.map(p=>`<div class="dlgr"><div class="dlgw"><b>${esc(p.nom||perName(p.per)||"Période")}</b><small>${esc((p.by&&(p.by.prenom+" "+p.by.nom))||"")} · dépense de ${f(+p.montant||0)}${p.tiers?" ("+esc(p.tiers)+")":""}</small><small>reste ${f(+p.reste||0)} · le ${fdt(p.at)}</small></div><div class="dlga"><button class="tbtn" data-dlp="done" data-k="${esc(p.key)}">Traitée</button><button class="tbtn pri" data-dlp="open" data-per="${esc(p.per)}">Ajuster</button></div></div>`).join(""):"")
    +`<div class="dlgh">Accès accordés</div>`
-   +(A.length?A.map(d=>`<div class="dlgr">${who(d,"accordé le "+fdt(d.decidedAt||d.at)+(d.last?" · dernière saisie le "+fdt(d.last):""))}<div class="dlga">${RCP?`<button class="tbtn" data-dlk="${d.id}" title="Copier le lien de la page de consultation pour le renvoyer">Copier le lien</button>`:""}<button class="tbtn" data-dlg="revoquer" data-id="${d.id}">Révoquer</button></div></div>`).join(""):'<p class="note" style="margin:0">Aucun accès accordé.</p>')
+   +(A.length?A.map(d=>`<div class="dlgr">${who(d,"accordé le "+fdt(d.decidedAt||d.at)+(d.last?" · dernière saisie le "+fdt(d.last):""))}<div class="dlga">${RCP?`<button class="tbtn" data-dlk="${d.id}" title="Copier le lien de la page de consultation pour le renvoyer">Copier le lien</button><button class="tbtn" data-dlq="${d.id}" title="QR code du lien de consultation">QR code</button>`:""}<button class="tbtn" data-dlg="revoquer" data-id="${d.id}">Révoquer</button></div></div>`).join(""):'<p class="note" style="margin:0">Aucun accès accordé.</p>')
    +(O.length?`<details class="dlgo"><summary>Refusés et révoqués (${O.length})</summary>${O.map(d=>`<div class="dlgr">${who(d,(st[d.status]||d.status)+" le "+fdt(d.decidedAt||d.at))}<div class="dlga"><button class="tbtn" data-dlg="supprimer" data-id="${d.id}">Supprimer</button><button class="tbtn" data-dlg="accepter" data-id="${d.id}">Rétablir</button></div></div>`).join("")}</details>`:"")
    +`<div class="dlgf"><button class="tbtn" data-dlg="refresh">Actualiser</button></div>`}
 async function dlgAct(id,action){try{await cfFetch("acces/"+id,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({action})});await dlgLoad(true)}
@@ -2855,7 +2876,12 @@ async function rgXlsxDownload(id){const e=RGET.find(r=>r.id===id);if(!e)throw ne
   dlBlob(blob,name);if(e.xlsx!==name){e.xlsx=name;saveRgEt()}
   if(CF.auth)cfFetch("files/documents/regie-etats/"+name,{method:"PUT",headers:{"Content-Type":blob.type},body:blob}).catch(()=>{});return name}
 
-function rgOpen(id){if(RO&&(id!=="new"||!dgActive()))return;RGE=id;const d=id==="new"?{date:new Date().toISOString().slice(0,10)}:REGD.find(x=>x.id===id)||{};const F=$("rgf");
+// personne autorisée : raison pour laquelle une de ses dépenses n'est plus modifiable ("" si elle l'est)
+function dgLock(d){if(!d)return "";if(d.etat||(d.piece!=null&&d.piece!==""))return `Dépense numérotée${d.piece?` (pièce n° ${esc(d.piece)})`:""} : elle ne peut plus être modifiée.`;
+  if(d.rap)return "Engagement rapproché d'une situation budgétaire : il ne peut plus être modifié.";
+  if(d.att)return "Dépense envoyée, en attente d'intégration par l'administrateur : tu pourras la modifier une fois intégrée.";return ""}
+const dgMine=d=>{const o=RO&&dgGet();return !!(o&&d&&d.by&&d.by===o.id)};
+function rgOpen(id){if(RO){if(!dgActive())return;if(id!=="new"&&!dgMine(REGD.find(x=>x.id===id)))return}RGE=id;const d=id==="new"?{date:new Date().toISOString().slice(0,10)}:REGD.find(x=>x.id===id)||{};const F=$("rgf");
   const acc=rgAccs();F.compte.innerHTML='<option value="">— choisir —</option>'+acc.map(([k,v])=>`<option value="${esc(k)}">${esc(k)}</option>`).join("");
   {const C=phCalc(),ow=id!=="new"&&rgLive().includes(d)?(+d.montant||0):0;
   F.per.innerHTML='<option value="">— choisir la période —</option>'+PH.filter(p=>!PHSEL.has(p.id)||p.id===d.per).map(p=>{const i=C.L.findIndex(x=>x.id===p.id),r=i<0?0:(C.sel[i]?0:C.remain[i])+(p.id===d.per?ow:0);
@@ -2865,10 +2891,12 @@ function rgOpen(id){if(RO&&(id!=="new"||!dgActive()))return;RGE=id;const d=id===
   F.nf.checked=!!d.nf;nfUi();F.date.value=d.date||"";rgPayFill(d.pay||(rgPays().find(p=>p.on&&p.n==="Carte bancaire")?"Carte bancaire":rgPays().find(p=>p.on).n));F.cheque.value=d.cheque||"";$("rgchq").hidden=F.pay.value!=="Chèque";F.tiers.value=d.tiers||"";F.objet.value=d.objet||"";F.montant.value=d.montant??"";F.per.value=d.per||"";
   if(d.compte&&!acc.some(a=>a[0]===d.compte)){const all=rgAccsAll().find(a=>a[0]===d.compte);if(all){acc.push(all);F.compte.insertAdjacentHTML("afterbegin",`<option value="${esc(all[0])}">${esc(all[0])} · ${esc(all[1])}</option>`)}}
   F.compte.value=d.compte&&acc.some(a=>a[0]===d.compte)?d.compte:"";rgNat(d.nature||"");
-  $("rgft").textContent=id==="new"?"Nouvelle dépense":d.etat?"Dépense numérotée":"Modifier la dépense";$("rgerr").textContent="";
-  // dépense numérotée (comprise dans un état) : consultation seulement
-  const ro=!!d.etat;F.querySelectorAll("input,select").forEach(el=>el.disabled=ro);$("rgdel").hidden=id==="new"||ro;F.querySelector("[type=submit]").hidden=ro;$("rgcan").textContent=ro?"Fermer":"Annuler";$("ocrb").hidden=ro;
-  if(ro)$("rgpc").innerHTML+=`<br><small>Dépense numérotée : elle n'est plus modifiable (supprime l'état pour la modifier).</small>`;
+  const lk=RO&&id!=="new"?dgLock(d):"";
+  $("rgft").textContent=id==="new"?"Nouvelle dépense":d.etat?"Dépense numérotée":lk?"Dépense non modifiable":"Modifier la dépense";$("rgerr").textContent="";
+  // dépense numérotée (comprise dans un état) — ou, pour une personne autorisée, engagement rapproché / dépense pas encore intégrée : consultation seulement
+  const ro=!!d.etat||!!lk;F.querySelectorAll("input,select").forEach(el=>el.disabled=ro);$("rgdel").hidden=id==="new"||ro||RO;F.querySelector("[type=submit]").hidden=ro;$("rgcan").textContent=ro?"Fermer":"Annuler";$("ocrb").hidden=ro;
+  if(lk){$("rgpc").hidden=false;$("rgpc").innerHTML=(d.piece?$("rgpc").innerHTML+"<br>":"")+`<small>${lk}</small>`}
+  else if(ro)$("rgpc").innerHTML+=`<br><small>Dépense numérotée : elle n'est plus modifiable (supprime l'état pour la modifier).</small>`;
   F.rap.checked=!!d.rap;payUi();pkSync();VT=Array.isArray(d.vt)&&d.vt.length>1?d.vt.map(p=>({...p})):[{compte:d.compte||"",nature:d.nature||"",montant:+d.montant||""}];vtRender();rgPerUi();
   $("rgov").hidden=false;document.documentElement.classList.add("lock");$("rgfc").scrollTop=0;renderRg()}
 function rgClose(){RGE=null;$("rgov").hidden=true;document.documentElement.classList.remove("lock");renderRg()}
@@ -3115,8 +3143,10 @@ $("rgf").onsubmit=e=>{e.preventDefault();const F=e.target,m=Math.round(parseFloa
   const eng=F.pay.value==="Engagement",rap=eng&&F.rap.checked?(old&&old.rap)||{date:DATA.date,at:new Date().toISOString(),manuel:true}:null;
   const d={...(old||{}),nf:eng?false:F.nf.checked,pay:F.pay.value,cheque:F.pay.value==="Chèque"?F.cheque.value.trim():"",nature:F.nature.value,user:F.user.value.trim()||"Administrateur",id:RGE==="new"?Date.now().toString(36)+Math.random().toString(36).slice(2,6):RGE,date:F.date.value||"",tiers:F.tiers.value.trim(),objet:F.objet.value.trim(),compte,montant:m,per:F.per.value||""};if(rap)d.rap=rap;else delete d.rap;
   if(VT&&VT.length>1){d.vt=VT.map(p=>({compte:String(p.compte),nature:p.nature,montant:Math.round(+p.montant*100)/100}));d.compte=d.vt[0].compte;d.nature=d.vt[0].nature}else delete d.vt;if(eng){delete d.etat;delete d.piece}
-  if(RO){const btn=F.querySelector("[type=submit]");btn.disabled=true;dgSend(d).then(()=>{d.att=true;REGD.push(d);rgClose();
-      openModal(`<h3>Dépense envoyée</h3><p class="note">${esc(d.tiers||d.objet||"Dépense")} · ${f(m)}<br>Elle apparaîtra dans la liste de l'administrateur.</p><div class="mbt"><button class="tbtn pri" data-close>OK</button></div>`)})
+  if(RO){const btn=F.querySelector("[type=submit]"),rep=RGE!=="new"?RGE:null;btn.disabled=true;
+    dgSend(d,rep).then(()=>{if(rep){const k=REGD.findIndex(x=>x.id===rep);if(k>=0)REGD[k]={...d,id:rep,modEnv:true}}else{d.att=true;REGD.push(d)}rgClose();
+      openModal(rep?`<h3>Modification envoyée</h3><p class="note">${esc(d.tiers||d.objet||"Dépense")} · ${f(m)}<br>Elle sera appliquée par l'administrateur, si la dépense n'a pas été numérotée entre-temps.</p><div class="mbt"><button class="tbtn pri" data-close>OK</button></div>`
+        :`<h3>Dépense envoyée</h3><p class="note">${esc(d.tiers||d.objet||"Dépense")} · ${f(m)}<br>Elle apparaîtra dans la liste de l'administrateur.</p><div class="mbt"><button class="tbtn pri" data-close>OK</button></div>`)})
     .catch(err=>{$("rgerr").textContent="Dépense non envoyée : "+err.message;dgRender()}).finally(()=>{btn.disabled=false});return}
   if(RGE==="new")REGD.push(d);else{const k=REGD.findIndex(x=>x.id===RGE);if(k>=0)REGD[k]=d;else REGD.push(d)}
   saveRegD();setDate();rgClose()};
@@ -3248,9 +3278,9 @@ function dgRender(){const el=$("dgb");if(!el)return;const o=dgGet(),st=o&&o.stat
   const who=o?`<b>${esc(o.prenom)} ${esc(o.nom)}</b><span class="note">${esc(o.email)}</span>`:"";
   document.documentElement.classList.toggle("dlg",st==="active");
   if(!o){el.innerHTML=`<p class="note" style="margin:0 0 10px">Tu peux demander à l'administrateur l'autorisation de saisir des dépenses depuis cette page.</p><button class="tbtn pri" data-dg="ask">Demander l'accès</button>`;return}
-  if(st==="active"){el.innerHTML=`<div class="dgst"><span class="ok">✓ Accès accordé</span>${who}</div><p class="note" style="margin:0 0 10px">Tu peux saisir des dépenses dans l'onglet Budget. Elles sont envoyées à l'administrateur.</p><button class="tbtn pri" data-dg="go">Saisir une dépense</button>
+  if(st==="active"){el.innerHTML=`<div class="dgst"><span class="ok">✓ Accès accordé</span>${who}</div><p class="note" style="margin:0 0 10px">Tu peux saisir des dépenses dans l'onglet Budget. Elles sont envoyées à l'administrateur. Tu peux aussi modifier les tiennes (appuie dessus dans la liste) tant qu'elles ne sont pas numérotées ; un engagement rapproché d'une situation budgétaire ne peut plus être modifié.</p><button class="tbtn pri" data-dg="go">Saisir une dépense</button>
     <details class="dglk"><summary>Ton lien personnel</summary><p class="note">Mets ce lien en favori, ou ouvre-le sur un autre appareil : ton accès y sera reconnu sans nouvelle demande. <b>Garde-le pour toi</b> : il permet de saisir des dépenses en ton nom.</p>
-      <input type="text" id="dglu" readonly value="${esc(dgLink(o))}" aria-label="Lien personnel"><div class="qa"><button class="tbtn pri" data-dg="copy">Copier le lien</button>${navigator.share?'<button class="tbtn" data-dg="share">Partager…</button>':""}</div><div class="note" id="dglm"></div></details>`;return}
+      <input type="text" id="dglu" readonly value="${esc(dgLink(o))}" aria-label="Lien personnel"><div class="qa"><button class="tbtn pri" data-dg="copy">Copier le lien</button><button class="tbtn" data-dg="qr">QR code</button>${navigator.share?'<button class="tbtn" data-dg="share">Partager…</button>':""}</div><div class="note" id="dglm"></div></details>`;return}
   if(st==="attente"){el.innerHTML=`<div class="dgst"><b>Demande envoyée le ${fdt(o.at)}</b>${who}</div><p class="note" style="margin:0 0 10px">En attente de validation par l'administrateur.</p><div class="qa"><button class="tbtn pri" data-dg="check">Vérifier</button><button class="tbtn" data-dg="forget">Annuler la demande</button></div>
     ${pshOk()?(o.push?'<p class="note dgpn">🔔 Tu recevras une notification sur cet appareil dès que l\'accès sera accordé.</p>':'<button class="tbtn dgpb" data-dg="push">🔔 Me prévenir par notification</button>'):""}<div class="note" id="dgpm"></div>`;return}
   el.innerHTML=`<div class="dgst"><b class="ko">${st==="refusee"?"Demande refusée":st==="revoquee"?"Accès révoqué":"Demande introuvable"}</b>${who}</div><button class="tbtn pri" data-dg="ask">Faire une nouvelle demande</button>`}
@@ -3282,12 +3312,13 @@ function dgAsk(){const o=dgGet()||{};openModal(`<h3>Demander l'accès à la sais
 document.addEventListener("click",e=>{const b=e.target.closest("[data-dg]");if(!b)return;const a=b.dataset.dg;
   if(a==="ask")dgAsk();else if(a==="check")dgCheck();else if(a==="go")go("reg");
   else if(a==="push")dgPush();
+  else if(a==="qr"){const o=dgGet();if(o)qrShow(dgLink(o),"Ton accès personnel","Scanne ce code avec l'appareil photo de ton téléphone ou d'un autre appareil : ton accès y sera reconnu sans nouvelle demande. <b>Ne le montre à personne</b> : il permet de saisir des dépenses en ton nom.","qr-mon-acces")}
   else if(a==="copy"){const i=$("dglu");(navigator.clipboard?navigator.clipboard.writeText(i.value):Promise.reject()).then(()=>{$("dglm").textContent="Lien copié."}).catch(()=>{i.select();try{document.execCommand("copy");$("dglm").textContent="Lien copié."}catch(_){$("dglm").textContent="Sélectionne le lien et copie-le."}})}
   else if(a==="share"){navigator.share({title:"Suivi des dépenses — mon accès",url:$("dglu").value}).catch(()=>{})}
   else if(a==="forget")openModal(`<h3>Annuler la demande ?</h3><p class="note">Elle sera oubliée sur cet appareil.</p><div class="mbt"><button class="tbtn" data-close>Non</button><button class="tbtn pri" id="mdg">Oui</button></div>`,()=>{$("mdg").onclick=()=>{dgSet(null);closeModal();dgRender();route()}})});
 // envoi d'une dépense saisie par une personne autorisée
-async function dgSend(d){const o=dgGet();if(!o)return;
-  const r=await fetch(dgBase()+"/saisie",{method:"POST",headers:{"Content-Type":"application/json",Authorization:`Bearer ${o.id}.${o.k}`},body:JSON.stringify({d})});const j=await r.json().catch(()=>({}));
+async function dgSend(d,replace){const o=dgGet();if(!o)return;
+  const r=await fetch(dgBase()+"/saisie",{method:"POST",headers:{"Content-Type":"application/json",Authorization:`Bearer ${o.id}.${o.k}`},body:JSON.stringify(replace?{d,replace}:{d})});const j=await r.json().catch(()=>({}));
   if(r.status===403||r.status===401){o.status=/révoqué/.test(j.error||"")?"revoquee":o.status;dgSet(o)}
   if(!r.ok)throw new Error(j.error||"erreur "+r.status)}
 if(RO)(async()=>{document.documentElement.classList.add("ro");$("dacc").hidden=false;dgCheck();$("ttl").textContent="Suivi des dépenses";document.title="Suivi des dépenses";
