@@ -19,6 +19,17 @@ const put = (env, key, o) => env.FILES.put(key, JSON.stringify(o), { httpMetadat
 async function getJson(env, key) { const o = await env.FILES.get(key); return o ? await o.json() : null; }
 // identifiants d'accès de la même personne (même adresse e-mail) : un nouvel accès demandé depuis un autre appareil
 // ou l'app installée garde la main sur les dépenses saisies avec les accès précédents
+// dépense intégrée que la personne peut encore modifier ou supprimer : la sienne (ou d'un de ses accès précédents),
+// ni numérotée (comprise dans un état de régie) ni rapprochée d'une situation budgétaire ; renvoie une réponse d'erreur sinon
+async function dgEditable(env, d, id, verbe) {
+  const cur = await getJson(env, "etat/courant.json");
+  const t = cur && cur.regie && Array.isArray(cur.regie.depenses) ? cur.regie.depenses.find((x) => x && x.id === id) : null;
+  if (!t) return json({ error: "dépense introuvable : elle n'a peut-être pas encore été intégrée par l'administrateur" }, 404);
+  if (t.by !== d.id && !(await sameIds(env, d)).includes(t.by)) return json({ error: "tu ne peux " + (verbe === "supprimée" ? "supprimer" : "modifier") + " que tes propres dépenses" }, 403);
+  if (t.etat || (t.piece != null && t.piece !== "")) return json({ error: `dépense déjà numérotée : elle ne peut plus être ${verbe}` }, 409);
+  if (t.rap) return json({ error: `engagement rapproché d'une situation budgétaire : il ne peut plus être ${verbe === "supprimée" ? "supprimé" : "modifié"}` }, 409);
+  return null;
+}
 async function sameIds(env, d) {
   const em = String(d.email || "").trim().toLowerCase(), ids = [d.id];
   if (!em) return ids;
@@ -92,6 +103,24 @@ export async function recapAcces(request, env, url, rest, ctx) {
     return json({ ok: true });
   }
   // saisie d'une dépense
+  // suppression d'une de ses dépenses : POST /recap/<code>/suppression { id } — appliquée par l'administrateur à l'intégration
+  if (rest === "suppression" && request.method === "POST") {
+    const d = await delegate(request, env);
+    if (!d) return json({ error: "accès non reconnu" }, 401);
+    if (d.status !== "active") return json({ error: d.status === "revoquee" ? "accès révoqué" : "accès pas encore accordé" }, 403);
+    let b;
+    try { b = await readBody(request, 1024); } catch (_) { return json({ error: "demande invalide" }, 400); }
+    const id = String(b.id || "");
+    if (!/^[A-Za-z0-9_-]{3,80}$/.test(id)) return json({ error: "dépense invalide" }, 400);
+    const no = await dgEditable(env, d, id, "supprimée");
+    if (no) return no;
+    const at = new Date().toISOString();
+    await put(env, `acces/saisies/${Date.now()}-${d.id}-${rid(6)}.json`, { by: { id: d.id, nom: d.nom, prenom: d.prenom, email: d.email }, at, del: id, info: String(b.info || "").slice(0, 120) });
+    d.last = at;
+    await put(env, `acces/demandes/${d.id}.json`, d);
+    ctx.waitUntil(notifyAll(env, { title: "Dépense supprimée", body: `${d.prenom} ${d.nom} : ${String(b.info || "dépense").slice(0, 120)}`, url: "/#regie", tag: "saisie" }, subject(url)));
+    return json({ ok: true });
+  }
   if (rest === "saisie" && request.method === "POST") {
     const d = await delegate(request, env);
     if (!d) return json({ error: "accès non reconnu" }, 401);
@@ -119,12 +148,8 @@ export async function recapAcces(request, env, url, rest, ctx) {
     if (b.replace != null) {
       replace = String(b.replace);
       if (!/^[A-Za-z0-9_-]{3,80}$/.test(replace)) return json({ error: "dépense invalide" }, 400);
-      const cur = await getJson(env, "etat/courant.json");
-      const t = cur && cur.regie && Array.isArray(cur.regie.depenses) ? cur.regie.depenses.find((x) => x && x.id === replace) : null;
-      if (!t) return json({ error: "dépense introuvable : elle n'a peut-être pas encore été intégrée par l'administrateur" }, 404);
-      if (t.by !== d.id && !(await sameIds(env, d)).includes(t.by)) return json({ error: "tu ne peux modifier que tes propres dépenses" }, 403);
-      if (t.etat || (t.piece != null && t.piece !== "")) return json({ error: "dépense déjà numérotée : elle ne peut plus être modifiée" }, 409);
-      if (t.rap) return json({ error: "engagement rapproché d'une situation budgétaire : il ne peut plus être modifié" }, 409);
+      const no = await dgEditable(env, d, replace, "modifiée");
+      if (no) return no;
     }
     const at = new Date().toISOString();
     const key = `acces/saisies/${Date.now()}-${d.id}-${rid(6)}.json`;
