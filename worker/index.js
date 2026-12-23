@@ -127,7 +127,10 @@ async function recap(request, env, url, ctx) {
     return new Response(obj.body, { headers: { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store", "X-Robots-Tag": "noindex" } });
   }
   const page = await env.ASSETS.fetch(new Request(new URL("/", url)));
-  const html = (await page.text()).replace("<head>", '<head><base href="/"><meta name="robots" content="noindex,nofollow">');
+  // manifeste de l'app installée depuis cette page : démarre ici, avec la clé de la personne autorisée si l'adresse la porte
+  const ak = url.searchParams.get("acces") || "", key = /^[a-z0-9]{12}\.[A-Za-z0-9_-]{20,100}$/.test(ak) ? ak : "";
+  const mfl = `<link rel="manifest" href="/recap/${m[1]}/manifest.webmanifest${key ? "?acces=" + key : ""}"><meta name="apple-mobile-web-app-title" content="Dépenses">`;
+  const html = (await page.text()).replace("<head>", '<head><base href="/"><meta name="robots" content="noindex,nofollow">').replace('<link rel="manifest" href="manifest.webmanifest">', mfl);
   return new Response(html, { headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store", "X-Robots-Tag": "noindex", "Referrer-Policy": "no-referrer" } });
 }
 

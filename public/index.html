@@ -5,11 +5,13 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" href="icon-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
-<script>// page de consultation : manifeste propre (démarre sur cette page, avec la clé d'accès de la personne autorisée) — l'app installée sur iPhone a un stockage séparé de Safari
-function dgMf(){try{var m=location.pathname.match(/^\/recap\/([A-Za-z0-9_-]{16,64})\/?$/);if(!m)return;var k="",h=(location.hash+"&"+location.search).match(/acces=([a-z0-9]{12}\.[A-Za-z0-9_-]{20,100})/);
-  if(h)k=h[1];else{var o=JSON.parse(localStorage.getItem("ab-delegue")||"null");if(o&&o.id&&o.k)k=o.id+"."+o.k}
-  var l=document.querySelector('link[rel="manifest"]');if(l)l.href="/recap/"+m[1]+"/manifest.webmanifest"+(k?"?acces="+encodeURIComponent(k):"");
-  if(!document.querySelector('meta[name="apple-mobile-web-app-title"]')){var t=document.createElement("meta");t.name="apple-mobile-web-app-title";t.content="Dépenses";document.head.appendChild(t)}}catch(e){}}dgMf();</script>
+<script>// page de consultation : la clé d'accès de la personne autorisée doit figurer dans l'adresse (hors « # ») —
+// le serveur en tire le manifeste de l'app installée, et l'iPhone garde cette adresse (stockage séparé de Safari)
+function dgKeyU(){var m=location.pathname.match(/^\/recap\/([A-Za-z0-9_-]{16,64})\/?$/);if(!m)return null;var re=/acces=([a-z0-9]{12}\.[A-Za-z0-9_-]{20,100})/,h=location.hash.match(re),q=location.search.match(re),k=h?h[1]:q?q[1]:"";
+  if(!k)try{var o=JSON.parse(localStorage.getItem("ab-delegue")||"null");if(o&&o.id&&o.k)k=o.id+"."+o.k}catch(e){}return {k:k,q:q?q[1]:""}}
+(function(){var u=dgKeyU();if(u&&u.k&&u.q!==u.k)location.replace(location.pathname+"?acces="+u.k+location.hash)})();
+// sans rechargement (demande d'accès en cours) : l'adresse est seulement mise à jour
+function dgMf(){try{var u=dgKeyU();if(u&&u.k&&u.q!==u.k)history.replaceState(history.state,"",location.pathname+"?acces="+u.k+location.hash)}catch(e){}}</script>
 <script>try{const t=localStorage.getItem((/^\/recap\//.test(location.pathname)?"ro-":"")+"ab-theme");const v=t?JSON.parse(t):"light";if(v==="light"||v==="dark")document.documentElement.setAttribute("data-theme",v)}catch(e){document.documentElement.setAttribute("data-theme","light")}</script>
 <style>
 :root{--bl:#2a6fb0;--bg:#f6f5f1;--card:#fff;--tx:#1d1d1b;--mu:#6b6a64;--ln:#e2e0d8;--a:#2a6fb0;--e:#9cc3e6;--h:#c8473a;--w:#c9961a;color-scheme:light}
@@ -936,7 +938,7 @@ details.dsec>summary::after,details.rgsub>summary::after,details.rgdl>summary::a
 .dgpb{margin-top:10px}.dgpn{margin:10px 0 0}
 </style></head>
 <body><main>
-<h1><span class="ti"><svg viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="17" style="fill:var(--acl,#2a6fb0)"/><path d="M8 25.5a11 11 0 0 1 20 0" fill="none" stroke="rgba(255,255,255,.35)" stroke-width="2.6" stroke-linecap="round"/><text x="18" y="24" text-anchor="middle" font-family="system-ui,-apple-system,Segoe UI,sans-serif" font-weight="800" font-size="17" fill="#fff">€</text><circle cx="27.5" cy="9" r="3" fill="#e6b84a"/></svg><span class="tt"><span id="ttl">App Budget</span><small class="ver">v261223.2</small></span></span>
+<h1><span class="ti"><svg viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="17" style="fill:var(--acl,#2a6fb0)"/><path d="M8 25.5a11 11 0 0 1 20 0" fill="none" stroke="rgba(255,255,255,.35)" stroke-width="2.6" stroke-linecap="round"/><text x="18" y="24" text-anchor="middle" font-family="system-ui,-apple-system,Segoe UI,sans-serif" font-weight="800" font-size="17" fill="#fff">€</text><circle cx="27.5" cy="9" r="3" fill="#e6b84a"/></svg><span class="tt"><span id="ttl">App Budget</span><small class="ver">v261223.3</small></span></span>
   <span class="hb"><span class="urd" id="urd" hidden><button type="button" class="sgb" id="undo" aria-label="Annuler la dernière modification" title="Annuler"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg></button><button type="button" class="sgb" id="redo" aria-label="Rétablir la modification" title="Rétablir"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 14 5-5-5-5"/><path d="M20 9H9.5a5.5 5.5 0 0 0 0 11H13"/></svg></button></span><span class="hbr hmn"><button type="button" class="sgb" data-pg="home">Suivi</button><button type="button" class="sgb" data-pg="reg">Budget</button><button type="button" class="sgb" data-pg="set">Paramètres</button><button type="button" class="sgb" id="nav2" hidden></button><i class="nsep" id="nsep" hidden></i><button type="button" class="sgb" id="nav" hidden>Paramètres<svg class="chv" viewBox="0 0 12 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4l6 8-6 8"/></svg></button><button class="tbtn" id="fs" aria-label="Plein écran" title="Plein écran"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg></button></span></span>
 </h1>
 <div class="sub"><div id="org"></div><div>Dépenses <span id="yr"></span> · <span id="dtw">situation au <b id="dt"></b></span><span id="tsti" hidden> · <b class="tsti" title="Augmentation du budget global"><svg class="tsic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-label="Augmentation du budget"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg><span></span></b></span></div></div>
@@ -3278,7 +3280,7 @@ addEventListener("appinstalled",fsUi);
 // ===== Page de consultation : demande d'accès et saisie de dépenses =====
 const dgBase=()=>location.pathname.replace(/\/+$/,"");
 // lien personnel : lien de consultation + clé d'accès après « # » (jamais envoyée au serveur ni enregistrée dans ses journaux)
-const dgLink=o=>location.origin+dgBase()+"#acces="+o.id+"."+o.k;
+const dgLink=o=>location.origin+dgBase()+"?acces="+o.id+"."+o.k;
 // ouverture par le lien personnel : la clé est enregistrée sur cet appareil
 (()=>{if(!RO)return;const m=(location.hash+"&"+location.search).match(/acces=([a-z0-9]{12})\.([A-Za-z0-9_-]{20,100})/);if(!m)return;const o=dgGet();
   if(!o||o.id!==m[1]||o.k!==m[2])dgSet({id:m[1],k:m[2],status:"attente",nom:"",prenom:"",email:"",at:new Date().toISOString()})})();
