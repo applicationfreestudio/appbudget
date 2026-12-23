@@ -18,6 +18,8 @@ self.addEventListener("fetch", (e) => {
 self.addEventListener("push", (e) => {
   let m = {};
   try { m = e.data ? e.data.json() : {}; } catch (_) { m = { body: e.data && e.data.text() }; }
+  // app ouverte : elle relit tout de suite la file d'attente (nouvelle dépense, modification, suppression)
+  self.clients.matchAll({ type: "window", includeUncontrolled: true }).then((cs) => cs.forEach((c) => c.postMessage({ type: "push", tag: m.tag || "" }))).catch(() => {});
   e.waitUntil(self.registration.showNotification(m.title || "App Budget", {
     body: m.body || "", icon: "icon-192.png", badge: "icon-192.png", tag: m.tag || "appbudget", renotify: true, data: { url: m.url || "/" },
   }));

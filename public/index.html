@@ -938,7 +938,7 @@ details.dsec>summary::after,details.rgsub>summary::after,details.rgdl>summary::a
 .dgpb{margin-top:10px}.dgpn{margin:10px 0 0}
 </style></head>
 <body><main>
-<h1><span class="ti"><svg viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="17" style="fill:var(--acl,#2a6fb0)"/><path d="M8 25.5a11 11 0 0 1 20 0" fill="none" stroke="rgba(255,255,255,.35)" stroke-width="2.6" stroke-linecap="round"/><text x="18" y="24" text-anchor="middle" font-family="system-ui,-apple-system,Segoe UI,sans-serif" font-weight="800" font-size="17" fill="#fff">€</text><circle cx="27.5" cy="9" r="3" fill="#e6b84a"/></svg><span class="tt"><span id="ttl">App Budget</span><small class="ver">v261223.5</small></span></span>
+<h1><span class="ti"><svg viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="17" style="fill:var(--acl,#2a6fb0)"/><path d="M8 25.5a11 11 0 0 1 20 0" fill="none" stroke="rgba(255,255,255,.35)" stroke-width="2.6" stroke-linecap="round"/><text x="18" y="24" text-anchor="middle" font-family="system-ui,-apple-system,Segoe UI,sans-serif" font-weight="800" font-size="17" fill="#fff">€</text><circle cx="27.5" cy="9" r="3" fill="#e6b84a"/></svg><span class="tt"><span id="ttl">App Budget</span><small class="ver">v261223.6</small></span></span>
   <span class="hb"><span class="urd" id="urd" hidden><button type="button" class="sgb" id="undo" aria-label="Annuler la dernière modification" title="Annuler"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg></button><button type="button" class="sgb" id="redo" aria-label="Rétablir la modification" title="Rétablir"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 14 5-5-5-5"/><path d="M20 9H9.5a5.5 5.5 0 0 0 0 11H13"/></svg></button></span><span class="hbr hmn"><button type="button" class="sgb" data-pg="home">Suivi</button><button type="button" class="sgb" data-pg="reg">Budget</button><button type="button" class="sgb" data-pg="set">Paramètres</button><button type="button" class="sgb" id="nav2" hidden></button><i class="nsep" id="nsep" hidden></i><button type="button" class="sgb" id="nav" hidden>Paramètres<svg class="chv" viewBox="0 0 12 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4l6 8-6 8"/></svg></button><button class="tbtn" id="fs" aria-label="Plein écran" title="Plein écran"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg></button></span></span>
 </h1>
 <div class="sub"><div id="org"></div><div>Dépenses <span id="yr"></span> · <span id="dtw">situation au <b id="dt"></b></span><span id="tsti" hidden> · <b class="tsti" title="Augmentation du budget global"><svg class="tsic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-label="Augmentation du budget"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg><span></span></b></span></div></div>
@@ -2301,7 +2301,8 @@ document.addEventListener("click",e=>{const b=e.target.closest("[data-dlg]");if(
   else if(a==="revoquer")ask(`Révoquer l'accès de ${nm} ?`,"La personne ne pourra plus saisir de dépenses. Celles déjà reçues restent dans la liste.","Oui, révoquer");
   else if(a==="supprimer")ask(`Supprimer la demande de ${nm} ?`,"Elle disparaît de la liste.","Oui, supprimer")});
 addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")dlgLoad()});
-setInterval(()=>{if(document.visibilityState==="visible")dlgLoad()},60000);
+setInterval(()=>{if(document.visibilityState==="visible")dlgLoad()},20000);
+if(!RO&&"serviceWorker" in navigator)navigator.serviceWorker.addEventListener("message",e=>{if(e.data&&e.data.type==="push")dlgLoad(true)});
 // notifications sur l'appareil (Web Push)
 const unb64u=t=>{t=String(t).replace(/-/g,"+").replace(/_/g,"/");const b=atob(t+"===".slice((t.length+3)%4));return Uint8Array.from(b,c=>c.charCodeAt(0))};
 const swReady=()=>Promise.race([navigator.serviceWorker.ready,new Promise((_,ko)=>setTimeout(()=>ko(new Error("service worker indisponible")),4000))]);
@@ -2892,7 +2893,7 @@ async function rgXlsxDownload(id){const e=RGET.find(r=>r.id===id);if(!e)throw ne
 // personne autorisée : raison pour laquelle une de ses dépenses n'est plus modifiable ("" si elle l'est)
 function dgLock(d){if(!d)return "";if(d.etat||(d.piece!=null&&d.piece!==""))return `Dépense numérotée${d.piece?` (pièce n° ${esc(d.piece)})`:""} : elle ne peut plus être modifiée.`;
   if(d.rap)return "Engagement rapproché d'une situation budgétaire : il ne peut plus être modifié.";
-  if(d.att)return "Dépense envoyée, en attente d'intégration par l'administrateur : tu pourras la modifier une fois intégrée.";return ""}
+  if(d.att&&!d.qk)return "Dépense envoyée, en attente d'intégration par l'administrateur : tu pourras la modifier une fois intégrée.";return ""}
 // sa dépense : saisie avec cet accès ou un accès précédent de la même personne (même e-mail, liste fournie par le serveur)
 const dgMine=d=>{const o=RO&&dgGet();return !!(o&&d&&d.by&&(d.by===o.id||(Array.isArray(o.ids)&&o.ids.includes(d.by))))};
 function rgOpen(id){if(RO){if(!dgActive())return;const x=id!=="new"&&REGD.find(r=>r.id===id);
@@ -3159,21 +3160,29 @@ $("rgf").onsubmit=e=>{e.preventDefault();const F=e.target,m=Math.round(parseFloa
   const eng=F.pay.value==="Engagement",rap=eng&&F.rap.checked?(old&&old.rap)||{date:DATA.date,at:new Date().toISOString(),manuel:true}:null;
   const d={...(old||{}),nf:eng?false:F.nf.checked,pay:F.pay.value,cheque:F.pay.value==="Chèque"?F.cheque.value.trim():"",nature:F.nature.value,user:F.user.value.trim()||"Administrateur",id:RGE==="new"?Date.now().toString(36)+Math.random().toString(36).slice(2,6):RGE,date:F.date.value||"",tiers:F.tiers.value.trim(),objet:F.objet.value.trim(),compte,montant:m,per:F.per.value||""};if(rap)d.rap=rap;else delete d.rap;
   if(VT&&VT.length>1){d.vt=VT.map(p=>({compte:String(p.compte),nature:p.nature,montant:Math.round(+p.montant*100)/100}));d.compte=d.vt[0].compte;d.nature=d.vt[0].nature}else delete d.vt;if(eng){delete d.etat;delete d.piece}
-  if(RO){const btn=F.querySelector("[type=submit]"),rep=RGE!=="new"?RGE:null;btn.disabled=true;
-    dgSend(d,rep).then(()=>{if(rep){const k=REGD.findIndex(x=>x.id===rep);if(k>=0)REGD[k]={...d,id:rep,modEnv:true}}else{d.att=true;REGD.push(d)}rgClose();
-      openModal(rep?`<h3>Modification envoyée</h3><p class="note">${esc(d.tiers||d.objet||"Dépense")} · ${f(m)}<br>Elle sera appliquée par l'administrateur, si la dépense n'a pas été numérotée entre-temps.</p><div class="mbt"><button class="tbtn pri" data-close>OK</button></div>`
-        :`<h3>Dépense envoyée</h3><p class="note">${esc(d.tiers||d.objet||"Dépense")} · ${f(m)}<br>Elle apparaîtra dans la liste de l'administrateur.</p><div class="mbt"><button class="tbtn pri" data-close>OK</button></div>`)})
-    .catch(err=>{$("rgerr").textContent="Dépense non envoyée : "+err.message;dgRender()}).finally(()=>{btn.disabled=false});return}
+  if(RO){const btn=F.querySelector("[type=submit]"),cur=RGE!=="new"?REGD.find(x=>x.id===RGE):null,mk=(t,x)=>`<h3>${t}</h3><p class="note">${esc(d.tiers||d.objet||"Dépense")} · ${f(m)}<br>${x}</p><div class="mbt"><button class="tbtn pri" data-close>OK</button></div>`;btn.disabled=true;
+    (async()=>{
+      if(!cur){const j=await dgSend(d),g=dgGet()||{},qk=j&&j.key;Object.assign(d,{id:qk?dlId(qk):d.id,att:true,qk,by:g.id,user:`${g.prenom||""} ${g.nom||""}`.trim()});REGD.push(d);rgClose();
+        openModal(mk("Dépense envoyée","Tu peux encore la modifier ou la supprimer tant qu'elle n'est pas numérotée."));return}
+      if(cur.att&&cur.qk){
+        // encore dans la file d'attente : modifiée directement sur le serveur ; si elle vient d'être intégrée, modification de la dépense intégrée
+        try{await dgSend(d,null,cur.qk);Object.assign(cur,d,{id:cur.id,att:true,qk:cur.qk});rgClose();openModal(mk("Dépense modifiée","La modification est enregistrée."));return}
+        catch(e){if(!e.integrated)throw e;delete cur.att;delete cur.qk}}
+      await dgSend(d,cur.id);const k=REGD.findIndex(x=>x.id===cur.id);if(k>=0)REGD[k]={...d,id:cur.id,modEnv:true};rgClose();
+      openModal(mk("Modification envoyée","Elle sera appliquée par l'administrateur, si la dépense n'a pas été numérotée entre-temps."))})()
+    .then(()=>{setDate();route()}).catch(err=>{$("rgerr").textContent="Dépense non envoyée : "+err.message;dgRender()}).finally(()=>{btn.disabled=false});return}
   if(RGE==="new")REGD.push(d);else{const k=REGD.findIndex(x=>x.id===RGE);if(k>=0)REGD[k]=d;else REGD.push(d)}
   saveRegD();setDate();rgClose()};
 $("rgdel").onclick=()=>{const d=REGD.find(x=>x.id===RGE);if(!d)return;
   if(RO){const info=`${d.tiers||d.objet||"Dépense"} · ${f(+d.montant||0)}`;
     openModal(`<h3>Supprimer cette dépense ?</h3><p class="note">${esc(info)}<br>La suppression sera appliquée par l'administrateur, si la dépense n'a pas été numérotée entre-temps.</p><p class="note ko" id="mrgde"></p><div class="mbt"><button class="tbtn" data-close>Non</button><button class="tbtn pri" id="mrgd">Oui, supprimer</button></div>`,
       ()=>{$("mrgd").onclick=async()=>{const o=dgGet();if(!o)return;$("mrgd").disabled=true;
-        try{const r=await fetch(dgBase()+"/suppression",{method:"POST",headers:{"Content-Type":"application/json",Authorization:`Bearer ${o.id}.${o.k}`},body:JSON.stringify({id:d.id,info})});
-          if(!r.ok){let m="erreur "+r.status;try{m=(await r.json()).error||m}catch(_){}throw new Error(m)}
+        const go1=async body=>{const r=await fetch(dgBase()+"/suppression",{method:"POST",headers:{"Content-Type":"application/json",Authorization:`Bearer ${o.id}.${o.k}`},body:JSON.stringify(body)});
+          if(!r.ok){let j={};try{j=await r.json()}catch(_){}const er=new Error(j.error||"erreur "+r.status);er.integrated=!!j.integrated;throw er}};
+        try{let direct=false;if(d.att&&d.qk){try{await go1({pending:d.qk});direct=true}catch(e){if(!e.integrated)throw e}}
+          if(!direct)await go1({id:d.id,info});
           REGD=REGD.filter(x=>x.id!==d.id);closeModal();rgClose();setDate();route();
-          openModal(`<h3>Suppression envoyée</h3><p class="note">${esc(info)}<br>La dépense sera retirée par l'administrateur.</p><div class="mbt"><button class="tbtn pri" data-close>OK</button></div>`)}
+          openModal(`<h3>${direct?"Dépense supprimée":"Suppression envoyée"}</h3><p class="note">${esc(info)}<br>${direct?"Elle n'avait pas encore été intégrée : elle est retirée.":"La dépense sera retirée par l'administrateur."}</p><div class="mbt"><button class="tbtn pri" data-close>OK</button></div>`)}
         catch(e){$("mrgd").disabled=false;$("mrgde").textContent="Suppression impossible : "+(e.message||e)}}});return}
   openModal(`<h3>Supprimer cette dépense ?</h3><p class="note">${esc(d.tiers||d.objet||"Dépense")} · ${f(+d.montant||0)}</p><div class="mbt"><button class="tbtn" data-close>Non</button><button class="tbtn pri" id="mrgd">Oui, supprimer</button></div>`,
     ()=>{$("mrgd").onclick=()=>{REGD=REGD.filter(x=>x.id!==RGE);RGSEL.delete(RGE);rgRenum();saveRegD();setDate();closeModal();rgClose()}})};
@@ -3323,7 +3332,7 @@ async function dgPush(){const o=dgGet(),m=()=>$("dgpm");if(!o)return;
   catch(e){m().textContent="Impossible d'activer les notifications ("+(e.message||"erreur")+")."}}
 async function dgCheck(){const o=dgGet();if(o){try{const r=await fetch(dgBase()+"/acces/"+o.id,{headers:{Authorization:`Bearer ${o.id}.${o.k}`},cache:"no-store"});
     if(r.status===404)o.status="inconnue";else if(r.ok){const j=await r.json();o.status=j.status;["nom","prenom","email","at"].forEach(f=>{if(j[f])o[f]=j[f]});o.ids=Array.isArray(j.ids)?j.ids:[o.id]}dgSet(o)}catch(_){}}
-  dgRender();route()}
+  dgRender();route();if(RO&&dgActive()&&ROSYNC.at)roSync()}
 function dgAsk(){const o=dgGet()||{};openModal(`<h3>Demander l'accès à la saisie de dépenses</h3><form class="dgf" id="dgf" novalidate>
     <label>Nom<input name="nom" autocomplete="family-name" required maxlength="80" value="${esc(o.nom||"")}"></label><label>Prénom<input name="prenom" autocomplete="given-name" required maxlength="80" value="${esc(o.prenom||"")}"></label>
     <label>Adresse mail<input name="email" type="email" autocomplete="email" required maxlength="200" value="${esc(o.email||"")}"></label><div class="rgerr" id="dgerr"></div>
@@ -3344,20 +3353,38 @@ document.addEventListener("click",e=>{const b=e.target.closest("[data-dg]");if(!
   else if(a==="share"){navigator.share({title:"Suivi des dépenses — mon accès",url:$("dglu").value}).catch(()=>{})}
   else if(a==="forget")openModal(`<h3>Annuler la demande ?</h3><p class="note">Elle sera oubliée sur cet appareil.</p><div class="mbt"><button class="tbtn" data-close>Non</button><button class="tbtn pri" id="mdg">Oui</button></div>`,()=>{$("mdg").onclick=()=>{dgSet(null);try{history.replaceState(null,"",location.pathname)}catch(_){}closeModal();dgRender();route()}})});
 // envoi d'une dépense saisie par une personne autorisée
-async function dgSend(d,replace){const o=dgGet();if(!o)return;
-  const r=await fetch(dgBase()+"/saisie",{method:"POST",headers:{"Content-Type":"application/json",Authorization:`Bearer ${o.id}.${o.k}`},body:JSON.stringify(replace?{d,replace}:{d})});const j=await r.json().catch(()=>({}));
+// identifiant de la dépense une fois intégrée chez l'administrateur (même calcul que dlgImport) : la dépense en attente le porte déjà
+const dlId=key=>"dl"+String(key).split("/").pop().replace(/\.json$/,"").replace(/[^a-z0-9]/gi,"");
+async function dgSend(d,replace,pending){const o=dgGet();if(!o)return;
+  const r=await fetch(dgBase()+"/saisie",{method:"POST",headers:{"Content-Type":"application/json",Authorization:`Bearer ${o.id}.${o.k}`},body:JSON.stringify(pending?{d,pending}:replace?{d,replace}:{d})});const j=await r.json().catch(()=>({}));
   if(r.status===403||r.status===401){o.status=/révoqué/.test(j.error||"")?"revoquee":o.status;dgSet(o)}
-  if(!r.ok)throw new Error(j.error||"erreur "+r.status)}
+  if(!r.ok){const er=new Error(j.error||"erreur "+r.status);er.integrated=!!j.integrated;throw er}return j}
+// mise à jour depuis le serveur : données publiées par l'administrateur + ses dépenses encore en attente d'intégration
+let ROSYNC={at:"",busy:false};
+async function roSync(first){if(!RO||ROSYNC.busy)return;if(!first&&(document.visibilityState!=="visible"||!$("rgov").hidden||!$("md").hidden))return;ROSYNC.busy=true;
+  try{const r=await fetch(location.pathname.replace(/\/$/,"")+"?data=1",{cache:"no-store"});if(!r.ok)throw new Error(r.status===404?"aucune donnée publiée":"erreur "+r.status);
+    const o=await r.json(),chg=first||o.exportedAt!==ROSYNC.at;
+    if(chg){const keep=REGD.filter(x=>x.att);applyBackup(o);ROSYNC.at=o.exportedAt||"";keep.forEach(x=>{if(!REGD.some(y=>y.id===x.id))REGD.push(x)})}
+    let pch=false;const g=dgGet();
+    if(dgActive()&&g){try{const q=await fetch(dgBase()+"/mes-saisies",{headers:{Authorization:`Bearer ${g.id}.${g.k}`},cache:"no-store"});
+      if(q.ok){const P=(await q.json()).saisies||[],ids=new Set(P.map(p=>dlId(p.key)));
+        // en attente côté serveur : ajoutées ou mises à jour ; plus en attente (intégrées ou supprimées) : la copie locale est retirée
+        const before=JSON.stringify(REGD.filter(x=>x.att));
+        REGD=REGD.filter(x=>!x.att||!x.qk||ids.has(x.id)||REGD.some(y=>y!==x&&y.id===x.id&&!y.att));
+        P.forEach(p=>{const id=dlId(p.key),pub=REGD.find(x=>x.id===id&&!x.att);if(pub){REGD=REGD.filter(x=>!(x.id===id&&x.att));return}
+          const loc={...p.d,id,att:true,qk:p.key,by:p.d.by||g.id,user:p.d.user||`${g.prenom||""} ${g.nom||""}`.trim(),recue:p.at},k=REGD.findIndex(x=>x.id===id);k>=0?REGD[k]=loc:REGD.push(loc)});
+        REGD=REGD.filter((x,k,a)=>!(x.att&&a.some(y=>y.id===x.id&&!y.att)));pch=before!==JSON.stringify(REGD.filter(x=>x.att))}}catch(_){}}
+    if(chg||pch){const d=$("dper");if(first&&d)d.open=true;setDate();route();if(first)rgDraft()}
+    if(o.exportedAt)$("org").closest(".sub").nextElementSibling.textContent="Consultation en lecture seule · mise à jour le "+new Date(o.exportedAt).toLocaleString("fr-FR",{day:"2-digit",month:"2-digit",year:"numeric",hour:"2-digit",minute:"2-digit"})}
+  catch(e){if(first)$("org").closest(".sub").nextElementSibling.textContent="Données indisponibles : "+e.message}finally{ROSYNC.busy=false}}
 if(RO)(async()=>{document.documentElement.classList.add("ro");$("dacc").hidden=false;dgCheck();$("ttl").textContent="Suivi des dépenses";document.title="Suivi des dépenses";
   // aucune saisie possible : tout champ hors thème et tri est désactivé, y compris ceux créés plus tard
   const lockAll=()=>document.querySelectorAll("#v-home input,#v-home button.tbtn,#pbo input,#v-set input,#v-set select,#v-set textarea").forEach(el=>{if(el.id==="so"||el.id==="dglu"||el.closest("#thc"))return;el.disabled=true;el.readOnly=true});
   lockAll();new MutationObserver(lockAll).observe(document.body,{childList:true,subtree:true});
   ["input","change"].forEach(t=>document.addEventListener(t,e=>{const el=e.target;if(el.id==="so"||(el.closest&&el.closest("#thc,#md,#v-rg")))return;e.stopImmediatePropagation();e.preventDefault()},true));
   $("org").closest(".sub").insertAdjacentHTML("afterend",'<div class="robn">Consultation en lecture seule</div>');
-  try{const r=await fetch(location.pathname.replace(/\/$/,"")+"?data=1",{cache:"no-store"});if(!r.ok)throw new Error(r.status===404?"aucune donnée publiée":"erreur "+r.status);
-    const o=await r.json();applyBackup(o);const d=$("dper");if(d)d.open=true;route();rgDraft();
-    if(o.exportedAt)$("org").closest(".sub").nextElementSibling.textContent="Consultation en lecture seule · mise à jour le "+new Date(o.exportedAt).toLocaleString("fr-FR",{day:"2-digit",month:"2-digit",year:"numeric",hour:"2-digit",minute:"2-digit"})}
-  catch(e){$("org").closest(".sub").nextElementSibling.textContent="Données indisponibles : "+e.message}})();
+  await roSync(true);
+  setInterval(()=>roSync(),30000);addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")roSync()})})();
 if(!RO&&"serviceWorker" in navigator&&/^https:$/.test(location.protocol)&&!/claude/i.test(location.hostname))navigator.serviceWorker.register("sw.js").catch(()=>{});
 fsUi();
 

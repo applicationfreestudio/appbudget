@@ -30,6 +30,14 @@ async function dgEditable(env, d, id, verbe) {
   if (t.rap) return json({ error: `engagement rapproché d'une situation budgétaire : il ne peut plus être ${verbe === "supprimée" ? "supprimé" : "modifié"}` }, 409);
   return null;
 }
+// dépense créée par la personne (ou un de ses accès précédents) encore dans la file d'attente : { key, x } ou null
+const QK = /^[0-9]{10,16}-[a-z0-9]{12}-[a-z0-9]{3,12}\.json$/;
+async function pendingOf(env, d, key) {
+  if (!QK.test(key)) return null;
+  const x = await getJson(env, "acces/saisies/" + key);
+  if (!x || x.replace || x.del || !x.by) return null;
+  return (x.by.id === d.id || (await sameIds(env, d)).includes(x.by.id)) ? x : null;
+}
 async function sameIds(env, d) {
   const em = String(d.email || "").trim().toLowerCase(), ids = [d.id];
   if (!em) return ids;
@@ -103,6 +111,19 @@ export async function recapAcces(request, env, url, rest, ctx) {
     return json({ ok: true });
   }
   // saisie d'une dépense
+  // ses dépenses créées pas encore intégrées par l'administrateur : GET /recap/<code>/mes-saisies
+  if (rest === "mes-saisies" && request.method === "GET") {
+    const d = await delegate(request, env);
+    if (!d) return json({ error: "accès non reconnu" }, 401);
+    if (d.status !== "active") return json({ saisies: [] });
+    const ids = await sameIds(env, d), out = [];
+    const list = await env.FILES.list({ prefix: "acces/saisies/" });
+    for (const o of list.objects) {
+      const key = o.key.split("/").pop(); if (!QK.test(key) || !ids.includes(key.split("-")[1])) continue;
+      const x = await getJson(env, o.key); if (x && !x.replace && !x.del && x.d) out.push({ key, at: x.at, d: x.d });
+    }
+    return json({ saisies: out });
+  }
   // suppression d'une de ses dépenses : POST /recap/<code>/suppression { id } — appliquée par l'administrateur à l'intégration
   if (rest === "suppression" && request.method === "POST") {
     const d = await delegate(request, env);
@@ -110,6 +131,12 @@ export async function recapAcces(request, env, url, rest, ctx) {
     if (d.status !== "active") return json({ error: d.status === "revoquee" ? "accès révoqué" : "accès pas encore accordé" }, 403);
     let b;
     try { b = await readBody(request, 1024); } catch (_) { return json({ error: "demande invalide" }, 400); }
+    if (b.pending != null) {
+      const key = String(b.pending), x = await pendingOf(env, d, key);
+      if (!x) return json({ error: "dépense déjà intégrée par l'administrateur", integrated: true }, 409);
+      await env.FILES.delete("acces/saisies/" + key);
+      return json({ ok: true });
+    }
     const id = String(b.id || "");
     if (!/^[A-Za-z0-9_-]{3,80}$/.test(id)) return json({ error: "dépense invalide" }, 400);
     const no = await dgEditable(env, d, id, "supprimée");
@@ -150,6 +177,12 @@ export async function recapAcces(request, env, url, rest, ctx) {
       if (!/^[A-Za-z0-9_-]{3,80}$/.test(replace)) return json({ error: "dépense invalide" }, 400);
       const no = await dgEditable(env, d, replace, "modifiée");
       if (no) return no;
+    }
+    if (b.pending != null) {
+      const pk = String(b.pending), px = await pendingOf(env, d, pk);
+      if (!px) return json({ error: "dépense déjà intégrée par l'administrateur", integrated: true }, 409);
+      await put(env, "acces/saisies/" + pk, { ...px, d: dep, modif: new Date().toISOString() });
+      return json({ ok: true, key: pk });
     }
     const at = new Date().toISOString();
     const key = `acces/saisies/${Date.now()}-${d.id}-${rid(6)}.json`;
