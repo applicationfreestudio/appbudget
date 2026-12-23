@@ -17,6 +17,15 @@ const EMAIL = /^[^\s@]{1,64}@[^\s@]{1,190}\.[^\s@]{2,24}$/;
 const IDRE = /^[a-z0-9]{12}$/;
 const put = (env, key, o) => env.FILES.put(key, JSON.stringify(o), { httpMetadata: { contentType: "application/json" } });
 async function getJson(env, key) { const o = await env.FILES.get(key); return o ? await o.json() : null; }
+// identifiants d'accès de la même personne (même adresse e-mail) : un nouvel accès demandé depuis un autre appareil
+// ou l'app installée garde la main sur les dépenses saisies avec les accès précédents
+async function sameIds(env, d) {
+  const em = String(d.email || "").trim().toLowerCase(), ids = [d.id];
+  if (!em) return ids;
+  const list = await env.FILES.list({ prefix: "acces/demandes/" });
+  for (const o of list.objects) { const x = await getJson(env, o.key); if (x && x.id && x.id !== d.id && String(x.email || "").trim().toLowerCase() === em) ids.push(x.id); }
+  return ids;
+}
 const pub = (d) => ({ id: d.id, nom: d.nom, prenom: d.prenom, email: d.email, at: d.at, status: d.status, decidedAt: d.decidedAt || null, last: d.last || null });
 const subject = (url) => "mailto:notifications@" + url.hostname;
 
@@ -61,7 +70,7 @@ export async function recapAcces(request, env, url, rest, ctx) {
   if (m && request.method === "GET") {
     const d = await delegate(request, env);
     if (!d || d.id !== m[1]) return json({ error: "demande introuvable" }, 404);
-    return json({ id: d.id, nom: d.nom, prenom: d.prenom, email: d.email, status: d.status, at: d.at });
+    return json({ id: d.id, nom: d.nom, prenom: d.prenom, email: d.email, status: d.status, at: d.at, ...(d.status === "active" ? { ids: await sameIds(env, d) } : {}) });
   }
   // notifications de la personne (ex. « accès accordé ») : clé publique, abonnement de son appareil
   if (rest === "push/key" && request.method === "GET") return json({ key: (await vapidKeys(env)).pub });
@@ -113,7 +122,7 @@ export async function recapAcces(request, env, url, rest, ctx) {
       const cur = await getJson(env, "etat/courant.json");
       const t = cur && cur.regie && Array.isArray(cur.regie.depenses) ? cur.regie.depenses.find((x) => x && x.id === replace) : null;
       if (!t) return json({ error: "dépense introuvable : elle n'a peut-être pas encore été intégrée par l'administrateur" }, 404);
-      if (t.by !== d.id) return json({ error: "tu ne peux modifier que tes propres dépenses" }, 403);
+      if (t.by !== d.id && !(await sameIds(env, d)).includes(t.by)) return json({ error: "tu ne peux modifier que tes propres dépenses" }, 403);
       if (t.etat || (t.piece != null && t.piece !== "")) return json({ error: "dépense déjà numérotée : elle ne peut plus être modifiée" }, 409);
       if (t.rap) return json({ error: "engagement rapproché d'une situation budgétaire : il ne peut plus être modifié" }, 409);
     }
