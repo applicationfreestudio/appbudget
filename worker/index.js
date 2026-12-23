@@ -105,6 +105,20 @@ async function recap(request, env, url, ctx) {
   let code = "";
   try { code = (await ref.json()).code || ""; } catch (_) {}
   if (!code || !sameToken(m[1], code)) return nf();
+  // manifeste de la page de consultation : l'app installée (écran d'accueil) démarre sur cette page,
+  // avec la clé d'accès de la personne autorisée quand la page la connaît (stockage séparé de Safari sur iPhone)
+  if (rest === "manifest.webmanifest" && request.method === "GET") {
+    const base = `/recap/${m[1]}`, a = url.searchParams.get("acces") || "";
+    const k = /^[a-z0-9]{12}\.[A-Za-z0-9_-]{20,100}$/.test(a) ? a : "";
+    const mf = {
+      id: base + (k ? "?u=" + k.split(".")[0] : ""), name: "Suivi des dépenses", short_name: "Dépenses", lang: "fr",
+      description: "Suivi des dépenses et saisie pour les personnes autorisées",
+      start_url: base + (k ? "?acces=" + k : ""), scope: base, display: "standalone",
+      background_color: "#f6f5f1", theme_color: "#f6f5f1",
+      icons: [{ src: "/icon-192.png", sizes: "192x192", type: "image/png" }, { src: "/icon-512.png", sizes: "512x512", type: "image/png" }, { src: "/icon-maskable-512.png", sizes: "512x512", type: "image/png", purpose: "maskable" }],
+    };
+    return new Response(JSON.stringify(mf), { headers: { "Content-Type": "application/manifest+json; charset=utf-8", "Cache-Control": "no-store", "X-Robots-Tag": "noindex", "Referrer-Policy": "no-referrer" } });
+  }
   // demandes d'accès et saisie de dépenses par les personnes autorisées
   if (rest) return (await recapAcces(request, env, url, rest, ctx)) || nf();
   if (url.searchParams.has("data")) {

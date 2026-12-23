@@ -5,6 +5,11 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" href="icon-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
+<script>// page de consultation : manifeste propre (démarre sur cette page, avec la clé d'accès de la personne autorisée) — l'app installée sur iPhone a un stockage séparé de Safari
+function dgMf(){try{var m=location.pathname.match(/^\/recap\/([A-Za-z0-9_-]{16,64})\/?$/);if(!m)return;var k="",h=(location.hash+"&"+location.search).match(/acces=([a-z0-9]{12}\.[A-Za-z0-9_-]{20,100})/);
+  if(h)k=h[1];else{var o=JSON.parse(localStorage.getItem("ab-delegue")||"null");if(o&&o.id&&o.k)k=o.id+"."+o.k}
+  var l=document.querySelector('link[rel="manifest"]');if(l)l.href="/recap/"+m[1]+"/manifest.webmanifest"+(k?"?acces="+encodeURIComponent(k):"");
+  if(!document.querySelector('meta[name="apple-mobile-web-app-title"]')){var t=document.createElement("meta");t.name="apple-mobile-web-app-title";t.content="Dépenses";document.head.appendChild(t)}}catch(e){}}dgMf();</script>
 <script>try{const t=localStorage.getItem((/^\/recap\//.test(location.pathname)?"ro-":"")+"ab-theme");const v=t?JSON.parse(t):"light";if(v==="light"||v==="dark")document.documentElement.setAttribute("data-theme",v)}catch(e){document.documentElement.setAttribute("data-theme","light")}</script>
 <style>
 :root{--bl:#2a6fb0;--bg:#f6f5f1;--card:#fff;--tx:#1d1d1b;--mu:#6b6a64;--ln:#e2e0d8;--a:#2a6fb0;--e:#9cc3e6;--h:#c8473a;--w:#c9961a;color-scheme:light}
@@ -931,7 +936,7 @@ details.dsec>summary::after,details.rgsub>summary::after,details.rgdl>summary::a
 .dgpb{margin-top:10px}.dgpn{margin:10px 0 0}
 </style></head>
 <body><main>
-<h1><span class="ti"><svg viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="17" style="fill:var(--acl,#2a6fb0)"/><path d="M8 25.5a11 11 0 0 1 20 0" fill="none" stroke="rgba(255,255,255,.35)" stroke-width="2.6" stroke-linecap="round"/><text x="18" y="24" text-anchor="middle" font-family="system-ui,-apple-system,Segoe UI,sans-serif" font-weight="800" font-size="17" fill="#fff">€</text><circle cx="27.5" cy="9" r="3" fill="#e6b84a"/></svg><span class="tt"><span id="ttl">App Budget</span><small class="ver">v261223.1</small></span></span>
+<h1><span class="ti"><svg viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="17" style="fill:var(--acl,#2a6fb0)"/><path d="M8 25.5a11 11 0 0 1 20 0" fill="none" stroke="rgba(255,255,255,.35)" stroke-width="2.6" stroke-linecap="round"/><text x="18" y="24" text-anchor="middle" font-family="system-ui,-apple-system,Segoe UI,sans-serif" font-weight="800" font-size="17" fill="#fff">€</text><circle cx="27.5" cy="9" r="3" fill="#e6b84a"/></svg><span class="tt"><span id="ttl">App Budget</span><small class="ver">v261223.2</small></span></span>
   <span class="hb"><span class="urd" id="urd" hidden><button type="button" class="sgb" id="undo" aria-label="Annuler la dernière modification" title="Annuler"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg></button><button type="button" class="sgb" id="redo" aria-label="Rétablir la modification" title="Rétablir"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 14 5-5-5-5"/><path d="M20 9H9.5a5.5 5.5 0 0 0 0 11H13"/></svg></button></span><span class="hbr hmn"><button type="button" class="sgb" data-pg="home">Suivi</button><button type="button" class="sgb" data-pg="reg">Budget</button><button type="button" class="sgb" data-pg="set">Paramètres</button><button type="button" class="sgb" id="nav2" hidden></button><i class="nsep" id="nsep" hidden></i><button type="button" class="sgb" id="nav" hidden>Paramètres<svg class="chv" viewBox="0 0 12 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4l6 8-6 8"/></svg></button><button class="tbtn" id="fs" aria-label="Plein écran" title="Plein écran"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg></button></span></span>
 </h1>
 <div class="sub"><div id="org"></div><div>Dépenses <span id="yr"></span> · <span id="dtw">situation au <b id="dt"></b></span><span id="tsti" hidden> · <b class="tsti" title="Augmentation du budget global"><svg class="tsic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-label="Augmentation du budget"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg><span></span></b></span></div></div>
@@ -3157,13 +3162,16 @@ $("rgdel").onclick=()=>{const d=REGD.find(x=>x.id===RGE);if(!d)return;
 // ===== Navigation : principal, régie, paramètres =====
 // personne autorisée à saisir des dépenses depuis la page de consultation (accès gardé dans ce navigateur)
 function dgGet(){try{return JSON.parse(localStorage.getItem("ab-delegue")||"null")}catch(_){return null}}
-function dgSet(o){try{o?localStorage.setItem("ab-delegue",JSON.stringify(o)):localStorage.removeItem("ab-delegue")}catch(_){}}
+function dgSet(o){try{o?localStorage.setItem("ab-delegue",JSON.stringify(o)):localStorage.removeItem("ab-delegue")}catch(_){}dgMf()}
 const dgActive=()=>{const o=RO&&dgGet();return !!(o&&o.status==="active")};
-const PAGE=()=>location.hash==="#parametres"?"set":location.hash==="#regie"&&(!RO||dgActive())?"reg":"home";
+// page demandée dans l'adresse : « #regie », ou « #acces=<clé>&p=regie » pour une personne autorisée
+const hpg=()=>{const h=location.hash.slice(1),m=h.match(/(?:^|&)p=(\w+)/);return m?m[1]:/^acces=/.test(h)?"":h};
+const dgKeyH=()=>{if(!RO)return "";const o=dgGet();return o&&o.id&&o.k?`acces=${o.id}.${o.k}`:""};
+const PAGE=()=>{const t=hpg();return t==="parametres"?"set":t==="regie"&&(!RO||dgActive())?"reg":"home"};
 const PORD=()=>RO&&!dgActive()?["home","set"]:["home","reg","set"],PLAB={home:"Suivi",reg:"Budget",set:"Paramètres"};
 const PICO={home:'<path d="M4 11.5 12 5l8 6.5"/><path d="M6.5 10v9h11v-9"/>',reg:'<path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/>',set:'<circle cx="12" cy="12" r="3"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1"/>'};
 const nlab=k=>`<span class="nl">${PLAB[k]}</span><svg class="ni" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-label="${PLAB[k]}">${PICO[k]}</svg>`;
-const HASH=v=>v==="set"||v==="parametres"?"parametres":v==="reg"||v==="regie"?"regie":"";
+const HASH=v=>{const p=v==="set"||v==="parametres"?"parametres":v==="reg"||v==="regie"?"regie":"",k=dgKeyH();return k?k+(p?"&p="+p:""):p};
 function go(v){location.hash=HASH(v);route()}
 // ----- glissé entre les pages (même mécanique que App Hike) -----
 let PGC=null,PGA=null;const SUB=document.querySelector("main>.sub");
@@ -3272,7 +3280,7 @@ const dgBase=()=>location.pathname.replace(/\/+$/,"");
 // lien personnel : lien de consultation + clé d'accès après « # » (jamais envoyée au serveur ni enregistrée dans ses journaux)
 const dgLink=o=>location.origin+dgBase()+"#acces="+o.id+"."+o.k;
 // ouverture par le lien personnel : la clé est enregistrée sur cet appareil
-(()=>{if(!RO)return;const m=location.hash.match(/^#acces=([a-z0-9]{12})\.([A-Za-z0-9_-]{20,100})$/);if(!m)return;const o=dgGet();
+(()=>{if(!RO)return;const m=(location.hash+"&"+location.search).match(/acces=([a-z0-9]{12})\.([A-Za-z0-9_-]{20,100})/);if(!m)return;const o=dgGet();
   if(!o||o.id!==m[1]||o.k!==m[2])dgSet({id:m[1],k:m[2],status:"attente",nom:"",prenom:"",email:"",at:new Date().toISOString()})})();
 function dgRender(){const el=$("dgb");if(!el)return;const o=dgGet(),st=o&&o.status;
   const who=o?`<b>${esc(o.prenom)} ${esc(o.nom)}</b><span class="note">${esc(o.email)}</span>`:"";
@@ -3315,7 +3323,7 @@ document.addEventListener("click",e=>{const b=e.target.closest("[data-dg]");if(!
   else if(a==="qr"){const o=dgGet();if(o)qrShow(dgLink(o),"Ton accès personnel","Scanne ce code avec l'appareil photo de ton téléphone ou d'un autre appareil : ton accès y sera reconnu sans nouvelle demande. <b>Ne le montre à personne</b> : il permet de saisir des dépenses en ton nom.","qr-mon-acces")}
   else if(a==="copy"){const i=$("dglu");(navigator.clipboard?navigator.clipboard.writeText(i.value):Promise.reject()).then(()=>{$("dglm").textContent="Lien copié."}).catch(()=>{i.select();try{document.execCommand("copy");$("dglm").textContent="Lien copié."}catch(_){$("dglm").textContent="Sélectionne le lien et copie-le."}})}
   else if(a==="share"){navigator.share({title:"Suivi des dépenses — mon accès",url:$("dglu").value}).catch(()=>{})}
-  else if(a==="forget")openModal(`<h3>Annuler la demande ?</h3><p class="note">Elle sera oubliée sur cet appareil.</p><div class="mbt"><button class="tbtn" data-close>Non</button><button class="tbtn pri" id="mdg">Oui</button></div>`,()=>{$("mdg").onclick=()=>{dgSet(null);closeModal();dgRender();route()}})});
+  else if(a==="forget")openModal(`<h3>Annuler la demande ?</h3><p class="note">Elle sera oubliée sur cet appareil.</p><div class="mbt"><button class="tbtn" data-close>Non</button><button class="tbtn pri" id="mdg">Oui</button></div>`,()=>{$("mdg").onclick=()=>{dgSet(null);try{history.replaceState(null,"",location.pathname)}catch(_){}closeModal();dgRender();route()}})});
 // envoi d'une dépense saisie par une personne autorisée
 async function dgSend(d,replace){const o=dgGet();if(!o)return;
   const r=await fetch(dgBase()+"/saisie",{method:"POST",headers:{"Content-Type":"application/json",Authorization:`Bearer ${o.id}.${o.k}`},body:JSON.stringify(replace?{d,replace}:{d})});const j=await r.json().catch(()=>({}));
